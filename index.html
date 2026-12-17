@@ -195,6 +195,10 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .k-engine.e-neg .wheels i{opacity:.5}
 .k-engine.e-neg .lbl{opacity:.95}
 .pastb{position:absolute;right:28px;top:-11px;padding:0 6px;height:18px;border-radius:9px;background:#b9875a;color:#fff;font:800 9.5px/18px Inter,sans-serif;letter-spacing:.08em;z-index:2}
+
+.build .track>.unit{touch-action:none;cursor:grab;transition:transform .12s}
+.build .track>.unit.dragging{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 10px 14px #000a)}
+.build .track>.unit.dragging::before{display:none}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -371,7 +375,7 @@ const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><d
 
 // Turn a flat list of pieces into Dolly's picture: flags above, cars on the rails,
 // describers as sticky notes pinned to the noun after them (with a mini train inside when the note is a whole clause).
-function trainHtml(chars, segs, inv, mini = false) {
+function trainHtml(chars, segs, inv, mini = false, order = null) {
   const txt = (g) => chars.slice(g.s, g.e + 1).join('');
   const top = segs.filter((g) => !segs.some((p) => p.r === 'wengine' && within(g, p))).sort((x, y) => x.s - y.s);
   const isNote = (g) => g.r === 'wengine' && !isHook(shownText(txt(g), g.f));
@@ -387,14 +391,24 @@ function trainHtml(chars, segs, inv, mini = false) {
     return `<div class="note${g.mark ? ' ' + g.mark : ''}">${body}<span class="ntag">White engine · describes ↓</span></div>`;
   };
   const notes = (g) => (notesFor.get(g) || []).map(noteHtml).join('');
-  const items = [], flags = [];
-  if (inv && inv.on) items.push(`<div class="unit">${carHtml('', 'inv', false, inv.mark, inv.who)}</div>`);
+  // Default order (Dolly's train, front = right): carriage, then white cars, then hooked white engines, then the engine.
+  const units = [], flags = [];
+  const rank = (g) => g.r === 'carriage' ? 1 : g.r === 'white' ? 2 : g.r === 'wengine' ? (isHook(shownText(txt(g), g.f)) ? 3 : 2) : g.r === 'engine' ? 4 : 2;
+  if (inv && inv.on) units.push({ id: 'inv', rank: 0, s: -1, html: carHtml('', 'inv', false, inv.mark, inv.who) });
   top.forEach((g) => {
     if (isNote(g) && !loose.includes(g)) return;
     const n = notes(g);
     if (g.f) flags.push(`<div class="unit">${!g.r ? n : ''}${flagHtml(txt(g), g.mark)}</div>`);
-    if (g.r) items.push(`<div class="unit">${n}${carHtml(txt(g), g.r, g.f, g.mark)}</div>`);
+    if (g.r) units.push({ id: g.s + '-' + g.e, rank: rank(g), s: g.s, html: n + carHtml(txt(g), g.r, g.f, g.mark) });
   });
+  units.sort((a, b) => a.rank - b.rank || a.s - b.s);
+  let seq = units;
+  if (order && order.length) { // the learner's own arrangement, with any new pieces slotted in at their default spot
+    const byId = new Map(units.map((u) => [u.id, u]));
+    seq = order.filter((id) => byId.has(id)).map((id) => byId.get(id));
+    units.forEach((u, i) => { if (!seq.includes(u)) seq.splice(Math.min(i, seq.length), 0, u); });
+  }
+  const items = seq.map((u) => `<div class="unit" data-u="${u.id}">${u.html}</div>`);
   const empty = mini ? '' : '<span class="empty">Tap characters, then pick a label to start building the train.</span>';
   return `<div class="rail${mini ? ' sm' : ''}">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : empty}</div></div>`;
 }
@@ -431,8 +445,8 @@ function renderT(li) {
   li.querySelector('.pal [data-clear]').disabled = !selOn; li.querySelector('.pal [data-desel]').disabled = !selOn;
   li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
   li.querySelector('.who').hidden = !st.inv.on;
-  li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv);
-  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Label a whole clause as a white engine, then label the pieces inside it.';
+  li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv, false, st.order);
+  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Drag cars along the rails to rearrange them. Label a whole clause as a white engine, then label the pieces inside it.';
 }
 
 function labelSel(li, r, flagToggle) {
@@ -489,6 +503,35 @@ app.addEventListener('click', (e) => {
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
+// Drag a car or engine along the rails to rearrange the train.
+let drag = null;
+app.addEventListener('pointerdown', (e) => {
+  const u = e.target.closest('.build .track > .unit'); if (!u) return;
+  const li = u.closest('.tcard');
+  drag = { u, li, x0: e.clientX, moved: false, id: e.pointerId };
+  u.setPointerCapture(e.pointerId);
+});
+app.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0;
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  drag.moved = true; drag.u.classList.add('dragging');
+  drag.u.style.transform = `translateX(${dx}px)`;
+});
+const endDrag = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { u, li, moved } = drag; drag = null;
+  u.classList.remove('dragging'); u.style.transform = '';
+  if (!moved) return;
+  const rest = [...u.parentElement.children].filter((x) => x !== u && x.dataset.u);
+  const x = e.clientX;
+  const idx = rest.filter((o) => { const b = o.getBoundingClientRect(); return b.left + b.width / 2 < x; }).length;
+  const ids = rest.map((o) => o.dataset.u); ids.splice(idx, 0, u.dataset.u);
+  const st = tget(li.dataset.k); st.order = ids; renderT(li);
+};
+app.addEventListener('pointerup', endDrag);
+app.addEventListener('pointercancel', endDrag);
+
 app.addEventListener('input', (e) => {
   const inp = e.target.closest('[data-who]'); if (!inp) return;
   const li = inp.closest('.tcard'), st = tget(li.dataset.k); st.inv.who = inp.value;
