@@ -16,7 +16,7 @@
        "t": [
         {
          "x": "姉は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -25,8 +25,9 @@
         }
        ],
        "n": [
-        "🚩 は sits on the carriage 姉"
-       ]
+        "姉は is a flag above the train; the carriage is an invisible ∅が (= my older sister)"
+       ],
+       "z": "my older sister"
       },
       {
        "q": "毎日学校に歩いて行く。",
@@ -149,7 +150,7 @@
         }
        ],
        "n": [
-        "🚩 は sits on the に car"
+        "🚩 は flies over the に car: the に car stays in the train"
        ]
       },
       {
@@ -166,7 +167,7 @@
         },
         {
          "x": "犬は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -179,8 +180,9 @@
         }
        ],
        "n": [
-        "その and 友達の are both white engines describing 犬"
-       ]
+        "その and 友達の describe 犬; 犬は is the flag, the carriage is ∅が (= the dog)"
+       ],
+       "z": "the dog"
       },
       {
        "q": "いつも家の前にいる。",
@@ -212,7 +214,7 @@
        "t": [
         {
          "x": "妹は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -224,7 +226,8 @@
          "r": "engine"
         }
        ],
-       "n": []
+       "n": [],
+       "z": "my younger sister"
       },
       {
        "q": "来ない。",
@@ -248,7 +251,7 @@
         },
         {
          "x": "声は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -256,7 +259,8 @@
          "r": "engine"
         }
        ],
-       "n": []
+       "n": [],
+       "z": "my sister's voice"
       },
       {
        "q": "そろそろ帰る。",
@@ -331,7 +335,7 @@
         }
        ],
        "n": [
-        "Flag on its own, then a visible carriage"
+        "A flag, then a carriage you can see"
        ]
       },
       {
@@ -340,7 +344,7 @@
        "t": [
         {
          "x": "父は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -356,7 +360,8 @@
          "r": "engine"
         }
        ],
-       "n": []
+       "n": [],
+       "z": "Dad"
       },
       {
        "q": "車は古い。",
@@ -364,7 +369,7 @@
        "t": [
         {
          "x": "車は",
-         "r": "carriage",
+         "r": null,
          "f": 1
         },
         {
@@ -372,7 +377,8 @@
          "r": "engine"
         }
        ],
-       "n": []
+       "n": [],
+       "z": "the car"
       },
       {
        "q": "そして、高くない。",
