@@ -680,7 +680,7 @@ fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).
 {
   const APP_VERSION = '__APP_VERSION__';
   const DEV = APP_VERSION.startsWith('__'); // not stamped = running locally
-  const CHECK_EVERY_MS = 60000;
+  const CHECK_EVERY_MS = 30000;
   let reg = null, shown = false;
   if ('serviceWorker' in navigator && !DEV) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; }).catch(() => {});
@@ -707,6 +707,17 @@ fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).
     reg?.update().catch(() => {}); // keep the offline copy fresh too
     if (await newerBuildLive()) banner();
   };
+  // Opened fresh after a deploy? The page is already the new one (network first), so say so instead of asking to reload.
+  if (!DEV) {
+    let seen = null; try { seen = localStorage.getItem('app-version'); localStorage.setItem('app-version', APP_VERSION); } catch {}
+    if (seen && seen !== APP_VERSION) {
+      const d = document.createElement('div');
+      d.className = 'upd'; d.setAttribute('role', 'status');
+      d.innerHTML = '<span>Updated to the latest version.</span><button type="button" class="upd-x" aria-label="Dismiss">×</button>';
+      d.querySelector('.upd-x').onclick = () => d.remove();
+      document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+    }
+  }
   check();
   setInterval(check, CHECK_EVERY_MS);
   document.addEventListener('visibilitychange', check);
