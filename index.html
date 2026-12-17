@@ -121,7 +121,7 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pal .c-carriage{border-color:#111}.pal .c-white{border-color:var(--m2);color:var(--m2)}.pal .c-wengine{border-color:var(--m3);color:var(--m3)}.pal .c-engine{border-color:var(--m1);color:var(--m1)}.pal .c-flag{border-color:var(--flag);color:var(--flag)}.pal .c-inv{border-style:dashed}
 .pal .on{background:var(--ink);color:var(--card)}
 .who{display:flex;gap:8px;align-items:center;margin:6px 0 0;font-size:14px;color:var(--mute)}
-.who input{flex:1;min-height:36px;border-radius:9px;border:1px dashed var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+.who input{flex:1;min-height:36px;font-size:16px!important;border-radius:9px;border:1px dashed var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
 .rail{position:relative;margin:12px -14px 0;padding:34px 14px 22px;background:linear-gradient(180deg,var(--night1),var(--night2));overflow-x:auto;scrollbar-width:thin}
 .rail::before{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 22%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 37% 12%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 28%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 10%,#fff5 50%,transparent 51%);pointer-events:none}
 .track{display:flex;align-items:flex-end;gap:0;min-height:96px;width:max-content;min-width:100%;position:relative;padding-bottom:10px}
@@ -507,7 +507,7 @@ app.addEventListener('click', (e) => {
   if (e.target.closest('[data-flag]')) { const b = e.target.closest('[data-flag]'); if (!b.disabled) { labelSel(li, null, true); st.picked.clear(); renderT(li); } return; }
   if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }
   if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
-  if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); if (st.inv.on) li.querySelector('[data-who]').focus(); return; }
+  if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
