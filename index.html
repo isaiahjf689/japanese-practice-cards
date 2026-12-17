@@ -933,6 +933,7 @@ fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).
   document.addEventListener('visibilitychange', check);
   window.addEventListener('focus', check);
   window.addEventListener('online', check);
+  window.addEventListener('pageshow', check); // iOS home-screen apps resume from a snapshot
 }
 </script>
 </body>

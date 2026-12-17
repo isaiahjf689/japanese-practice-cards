@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
     return res;
   };
   if (own) {
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(save).catch(() =>
+    e.respondWith(fetch(e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(e.request, { cache: 'no-cache' })).then(save).catch(() =>
       caches.match(e.request, { ignoreSearch: true }).then(hit => hit ||
         (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
   } else {
