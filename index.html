@@ -231,6 +231,9 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tv-s{font-size:22px;font-weight:700}
 .tv-x{background:#ffffff1f;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;cursor:pointer;flex:none}
 .tv-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+.tview.live .tv-fit .track>.unit{touch-action:none;cursor:grab;transition:transform .12s}
+.tview.live .tv-fit .track>.unit.dragging{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 10px 14px #000a)}
+.tview.live .tv-fit .track>.unit.dragging::before{display:none}
 .tv-fit .rail{margin:0;background:transparent;overflow:visible}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
@@ -545,24 +548,32 @@ app.addEventListener('click', (e) => {
   if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
   if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); return; }
   const v = e.target.closest('[data-view]');
-  if (v) { const src = v.dataset.view === 'key' ? li.querySelector('.keytrain .rail') : li.querySelector('.build .rail'); openView(li._c.q, src, v.dataset.view === 'key' ? 'Dolly’s train' : 'Your train'); return; }
+  if (v) { if (v.dataset.view === 'key') openView(li._c.q, li.querySelector('.keytrain .rail'), 'Dolly’s train'); else openView(li._c.q, null, 'Your train · drag cars to rearrange', li); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
 // Full-screen view of a train, scaled to fit (turn the phone sideways for long ones).
-function openView(sentence, rail, title) {
-  if (!rail) return;
+function openView(sentence, rail, title, live) {
   const ov = document.createElement('div');
-  ov.className = 'tview';
+  ov.className = 'tview' + (live ? ' live' : '');
+  if (live) ov.dataset.k = live.dataset.k;
   ov.innerHTML = `<div class="tv-top"><div><div class="tv-t">${esc(title)}</div><div class="tv-s jp">${esc(sentence)}</div></div><button class="tv-x" aria-label="Close">×</button></div><div class="tv-stage"><div class="tv-fit"></div></div>`;
-  const clone = rail.cloneNode(true); ov.querySelector('.tv-fit').appendChild(clone);
+  const box = ov.querySelector('.tv-fit');
+  // Your train is live: it's drawn from the card's state, so rearranging here updates the card too.
+  ov._render = () => {
+    if (live) { const st = tget(live.dataset.k); box.innerHTML = trainHtml([...live._c.q], st.segs, st.inv, false, st.order); }
+    else box.replaceChildren(rail.cloneNode(true));
+  };
+  ov._render();
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   const fit = () => {
-    const box = ov.querySelector('.tv-fit'); box.style.zoom = 1;
-    const st = ov.querySelector('.tv-stage'), w = clone.scrollWidth, h = clone.scrollHeight;
-    box.style.zoom = Math.max(0.4, Math.min(2.2, (st.clientWidth - 24) / w, (st.clientHeight - 24) / h));
+    box.style.zoom = 1;
+    const st = ov.querySelector('.tv-stage'), r = box.firstElementChild, w = r.scrollWidth, h = r.scrollHeight;
+    ov._zoom = Math.max(0.4, Math.min(2.2, (st.clientWidth - 24) / w, (st.clientHeight - 24) / h));
+    box.style.zoom = ov._zoom;
   };
+  ov._fit = fit;
   fit(); addEventListener('resize', fit);
   const close = () => { removeEventListener('resize', fit); ov.remove(); document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   ov.querySelector('.tv-x').onclick = close;
@@ -572,22 +583,24 @@ function openView(sentence, rail, title) {
 
 // Drag a car or engine along the rails to rearrange the train.
 let drag = null;
-app.addEventListener('pointerdown', (e) => {
-  const u = e.target.closest('.build .track > .unit'); if (!u) return;
-  const li = u.closest('.tcard');
-  drag = { u, li, x0: e.clientX, moved: false, id: e.pointerId };
+document.addEventListener('pointerdown', (e) => {
+  const u = e.target.closest('.build .track > .unit, .tview.live .tv-fit > .rail > .track > .unit'); if (!u || !u.dataset.u) return;
+  const ov = u.closest('.tview');
+  const li = ov ? document.querySelector(`.tcard[data-k="${CSS.escape(ov.dataset.k)}"]`) : u.closest('.tcard');
+  if (!li) return;
+  drag = { u, li, ov, z: ov ? ov._zoom || 1 : 1, x0: e.clientX, moved: false, id: e.pointerId };
   u.setPointerCapture(e.pointerId);
 });
-app.addEventListener('pointermove', (e) => {
+document.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x0;
   if (!drag.moved && Math.abs(dx) < 6) return;
   drag.moved = true; drag.u.classList.add('dragging');
-  drag.u.style.transform = `translateX(${dx}px)`;
+  drag.u.style.transform = `translateX(${dx / drag.z}px)`;
 });
 const endDrag = (e) => {
   if (!drag || e.pointerId !== drag.id) return;
-  const { u, li, moved } = drag; drag = null;
+  const { u, li, ov, moved } = drag; drag = null;
   u.classList.remove('dragging'); u.style.transform = '';
   if (!moved) return;
   const rest = [...u.parentElement.children].filter((x) => x !== u && x.dataset.u);
@@ -595,9 +608,10 @@ const endDrag = (e) => {
   const idx = rest.filter((o) => { const b = o.getBoundingClientRect(); return b.left + b.width / 2 < x; }).length;
   const ids = rest.map((o) => o.dataset.u); ids.splice(idx, 0, u.dataset.u);
   const st = tget(li.dataset.k); st.order = ids; renderT(li);
+  if (ov) { ov._render(); ov._fit(); }
 };
-app.addEventListener('pointerup', endDrag);
-app.addEventListener('pointercancel', endDrag);
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
 
 app.addEventListener('input', (e) => {
   const inp = e.target.closest('[data-who]'); if (!inp) return;
