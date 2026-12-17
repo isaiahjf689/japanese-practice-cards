@@ -184,6 +184,17 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hk::after{content:"";position:absolute;right:-3px;top:-6px;width:3px;height:7px;background:#4fa98f;border-radius:2px}
 .track>.unit:has(.hook)+.unit::before{background:#4fa98f;height:4px}
 .buf{position:absolute;left:-6px;bottom:8px;width:5px;height:14px;background:#d7dbe6;border-radius:2px}
+
+.k-engine.e-da .body{background:linear-gradient(#24407e,#0f1f45)}
+.k-engine.e-adj .body{background:linear-gradient(#5b2a6e,#2b1236)}
+.plate{position:absolute;left:8px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#111;font:800 13px/22px Inter,sans-serif;text-align:center;z-index:2;box-shadow:0 2px 4px #0006}
+.k-engine.e-da .plate{font-size:17px}
+.k-engine.e-neg .body{background:#ffffff10;border:2px dashed #c9cde0;box-shadow:none;color:#e6e8f2}
+.k-engine.e-neg .body::before{background:#ffffff10;border:2px dashed #c9cde0;border-bottom:0}
+.k-engine.e-neg .plate{background:#c9cde0}
+.k-engine.e-neg .wheels i{opacity:.5}
+.k-engine.e-neg .lbl{opacity:.95}
+.pastb{position:absolute;right:28px;top:-11px;padding:0 6px;height:18px;border-radius:9px;background:#b9875a;color:#fff;font:800 9.5px/18px Inter,sans-serif;letter-spacing:.08em;z-index:2}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -280,7 +291,7 @@ function deck(s) {
   app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
-  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
+  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last): ▶ verb · = だ · ◆ い-adjective · dashed ghost = ない · PAST plate = た/かった/だった</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
     ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
@@ -324,14 +335,37 @@ const within = (x, p) => x !== p && x.s >= p.s && x.e <= p.e;
 const shownText = (t, f) => f ? (t.replace(/は$/, '') || t) : t;
 // て/で/く forms hook onto the engine after them; every other white engine is a sticky note on the noun after it.
 const isHook = (t) => /[てでく]$/.test(t);
+// What kind of engine is it? verb (does) · だ (=) · い-adjective (is) — plus ない (non-existence) and past.
+function engineKind(t) {
+  let neg = false, past = false, base = t;
+  if (/なかった$/.test(t)) { neg = past = true; base = t.replace(/なかった$/, 'ない'); }
+  else if (/ない$/.test(t)) neg = true;
+  if (neg) {
+    if (base === 'ない') return { k: 'adj', neg, past, exist: true };
+    if (/(じゃ|では)ない$/.test(base)) return { k: 'da', neg, past };
+    if (/くない$/.test(base)) return { k: 'adj', neg, past };
+    return { k: 'verb', neg, past };
+  }
+  if (/だった$/.test(t)) return { k: 'da', neg, past: true };
+  if (/(分|向|見つ|助)かった$/.test(t)) return { k: 'verb', neg, past: true };
+  if (/かった$/.test(t)) return { k: 'adj', neg, past: true };
+  if (/[んい]だ$/.test(t) || /た$/.test(t)) return { k: 'verb', neg, past: true };
+  if (/だ$/.test(t)) return { k: 'da', neg, past };
+  if (/い$/.test(t)) return { k: 'adj', neg, past };
+  return { k: 'verb', neg, past };
+}
+const EK = { verb: ['does', '▶'], da: ['A = B', '='], adj: ['is (い-adj)', '◆'] };
 
 function carHtml(text, r, f, mark, who, extra = '') {
   const m = (mark ? ' ' + mark : '') + extra;
   if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage</span></div><div class="wheels"><i></i><i></i></div></div>`;
   const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
-  const tag = hook ? 'White engine · hook' : ROLES[r];
-  return `<div class="car k-${r}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${smoke}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const ek = r === 'engine' ? engineKind(shown) : null;
+  const tag = hook ? 'White engine · hook' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : ROLES[r];
+  const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
+  const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
+  return `<div class="car k-${r}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span></div>`;
 
