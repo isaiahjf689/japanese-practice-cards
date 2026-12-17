@@ -161,7 +161,31 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fpost .pole::after{content:"は";position:absolute;left:3px;top:0;width:34px;height:22px;background:var(--flag);color:#fff;font:700 12px/22px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
 .flbl{color:#fff;font:700 15px/1.2 "Zen Kaku Gothic New",sans-serif;margin-top:4px;padding:2px 8px;border-radius:8px;background:#ffffff1a}
 .fpost.ok .flbl{outline:3px solid #22a06b}.fpost.bad .flbl{outline:3px solid var(--flag)}
-.who[hidden]{display:none}
+.who[hidden]{display:none} 
+.track>.unit,.flags>.unit{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.track>.unit{margin-left:14px}.track>.unit:first-child{margin-left:0}
+.track>.unit:not(:first-child)::before{content:"";position:absolute;left:-14px;bottom:16px;width:14px;height:3px;background:#8b93a7;border-radius:2px}
+.track .car{margin-left:0!important}.track .car::before{display:none!important}
+.note{position:relative;background:#ffe98a;color:#2a2410;border-radius:3px;padding:7px 10px 5px;box-shadow:0 6px 14px #0006;transform:rotate(-2deg);text-align:center;max-width:none;animation:roll .45s cubic-bezier(.2,.9,.3,1.2) both}
+.note:nth-child(2n){transform:rotate(2deg);background:#ffd8a8}
+.note::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c0392b)}
+.note::after{content:"";position:absolute;left:50%;bottom:-8px;width:2px;height:8px;background:#ffe98a99}
+.nlbl{display:block;font:700 17px/1.2 "Zen Kaku Gothic New",sans-serif;white-space:nowrap}
+.ntag{display:block;font:700 9px/1.4 Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.65;margin-top:2px}
+.note.ok{outline:3px solid #22a06b;outline-offset:2px}.note.bad{outline:3px solid var(--flag);outline-offset:2px}
+.mini{zoom:.62}
+.rail.sm{margin:0;padding:14px 10px 12px;border-radius:6px;background:linear-gradient(180deg,#2a3150,#3b3060);overflow:visible}
+.rail.sm::before{display:none}
+.rail.sm .track{min-height:0;width:max-content;min-width:0}
+.rail.sm .track::after{left:-10px;right:-10px}
+.rail.sm .flags{margin:0 0 8px;min-height:0;min-width:0}
+.k-wengine.hook .body{border-radius:8px 6px 4px 4px}
+.hk{position:absolute;right:-13px;bottom:8px;width:12px;height:12px;border:3px solid #4fa98f;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.hk::after{content:"";position:absolute;right:-3px;top:-6px;width:3px;height:7px;background:#4fa98f;border-radius:2px}
+.track>.unit:has(.hook)+.unit::before{background:#4fa98f;height:4px}
+.buf{position:absolute;left:-6px;bottom:8px;width:5px;height:14px;background:#d7dbe6;border-radius:2px}
+.tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
+
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
 .k-flag{align-self:flex-end;margin-bottom:10px}
 .k-flag .post{position:relative;width:2px;height:62px;background:#d7dbe6;margin:0 auto}
@@ -256,7 +280,7 @@ function deck(s) {
   app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
-  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine (describes or hooks on)</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
+  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
     ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
@@ -295,22 +319,64 @@ const PUNCT = /[。、！？「」・\s]/;
 const tstate = new Map(); // key -> {segs:[{s,e,r,f}], picked:Set<index>, inv:{on,who}}
 const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], picked: new Set(), inv: { on: false, who: '' } }); return tstate.get(k); };
 const span = (st) => st.picked.size ? [Math.min(...st.picked), Math.max(...st.picked)] : null;
-const segAt = (st, i) => st.segs.find((g) => i >= g.s && i <= g.e);
+const inner = (st, i) => st.segs.filter((g) => i >= g.s && i <= g.e).sort((x, y) => (x.e - x.s) - (y.e - y.s))[0];
+const within = (x, p) => x !== p && x.s >= p.s && x.e <= p.e;
+const shownText = (t, f) => f ? (t.replace(/は$/, '') || t) : t;
+// て/で/く forms hook onto the engine after them; every other white engine is a sticky note on the noun after it.
+const isHook = (t) => /[てでく]$/.test(t);
 
-function carHtml(text, r, f, mark, who) {
-  const m = mark ? ' ' + mark : '';
+function carHtml(text, r, f, mark, who, extra = '') {
+  const m = (mark ? ' ' + mark : '') + extra;
   if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage</span></div><div class="wheels"><i></i><i></i></div></div>`;
-  if (!r) return `<div class="car k-flag${m}"><div class="post"></div><span class="lbl">${esc(text)}</span></div>`;
+  const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
-  const shown = f ? text.replace(/は$/, '') || text : text; // the は flies on its own flag, above the train
-  return `<div class="car k-${r}${f ? ' fl' : ''}${m}">${smoke}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${ROLES[r]}${f ? ' · under the flag' : ''}</span></div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const tag = hook ? 'White engine · hook' : ROLES[r];
+  return `<div class="car k-${r}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${smoke}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span></div>`;
-const trainHtml = (items, flags = []) => `<div class="rail">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : '<span class="empty">Tap characters, then pick a part to start building the train.</span>'}</div></div>`;
 
-function keySegs(c) { // key entries with positions
-  let pos = 0; const q = c.q, out = [];
-  for (const k of c.t || []) { const i = q.indexOf(k.x, pos); if (i < 0) continue; out.push({ s: i, e: i + [...k.x].length - 1, r: k.r === 'skip' ? 'skip' : (k.r || null), f: !!k.f, x: k.x }); pos = i + k.x.length; }
+// Turn a flat list of pieces into Dolly's picture: flags above, cars on the rails,
+// describers as sticky notes pinned to the noun after them (with a mini train inside when the note is a whole clause).
+function trainHtml(chars, segs, inv, mini = false) {
+  const txt = (g) => chars.slice(g.s, g.e + 1).join('');
+  const top = segs.filter((g) => !segs.some((p) => p.r === 'wengine' && within(g, p))).sort((x, y) => x.s - y.s);
+  const isNote = (g) => g.r === 'wengine' && !isHook(shownText(txt(g), g.f));
+  const notesFor = new Map(), loose = [];
+  top.forEach((g, i) => {
+    if (!isNote(g)) return;
+    const target = top.slice(i + 1).find((x) => !isNote(x));
+    if (target) { if (!notesFor.has(target)) notesFor.set(target, []); notesFor.get(target).push(g); } else loose.push(g);
+  });
+  const noteHtml = (g) => {
+    const kids = segs.filter((x) => within(x, g));
+    const body = kids.length ? `<div class="mini">${trainHtml(chars, kids, null, true)}</div>` : `<span class="nlbl">${esc(shownText(txt(g), g.f))}</span>`;
+    return `<div class="note${g.mark ? ' ' + g.mark : ''}">${body}<span class="ntag">White engine · describes ↓</span></div>`;
+  };
+  const notes = (g) => (notesFor.get(g) || []).map(noteHtml).join('');
+  const items = [], flags = [];
+  if (inv && inv.on) items.push(`<div class="unit">${carHtml('', 'inv', false, inv.mark, inv.who)}</div>`);
+  top.forEach((g) => {
+    if (isNote(g) && !loose.includes(g)) return;
+    const n = notes(g);
+    if (g.f) flags.push(`<div class="unit">${!g.r ? n : ''}${flagHtml(txt(g), g.mark)}</div>`);
+    if (g.r) items.push(`<div class="unit">${n}${carHtml(txt(g), g.r, g.f, g.mark)}</div>`);
+  });
+  const empty = mini ? '' : '<span class="empty">Tap characters, then pick a label to start building the train.</span>';
+  return `<div class="rail${mini ? ' sm' : ''}">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : empty}</div></div>`;
+}
+
+function keySegs(c) { // flatten the key (with nested "k" children for clauses) into positioned pieces
+  const out = [];
+  const walk = (list, from, q) => {
+    let pos = from;
+    for (const k of list || []) {
+      const i = c.q.indexOf(k.x, pos); if (i < 0) continue;
+      out.push({ s: [...c.q.slice(0, i)].length, e: [...c.q.slice(0, i)].length + [...k.x].length - 1, r: k.r === 'skip' ? 'skip' : (k.r || null), f: !!k.f, x: k.x });
+      if (k.k) walk(k.k, i);
+      pos = i + k.x.length;
+    }
+  };
+  walk(c.t, 0);
   return out;
 }
 
@@ -319,8 +385,9 @@ function renderT(li) {
   const sp = span(st), selOn = !!sp;
   li.querySelector('.tiles').innerHTML = chars.map((ch, i) => {
     if (PUNCT.test(ch)) return `<span class="tile p">${esc(ch)}</span>`;
-    const g = segAt(st, i), cls = ['tile'];
-    if (g) { if (g.r) cls.push('r-' + g.r); if (g.f) cls.push('f'); if (g.mark) cls.push(g.mark); }
+    const g = inner(st, i), cls = ['tile'];
+    if (g) { if (g.r) cls.push('r-' + g.r); if (st.segs.some((x) => x.f && i >= x.s && i <= x.e)) cls.push('f'); if (g.mark) cls.push(g.mark); }
+    if (st.segs.some((x) => x.r === 'wengine' && x !== g && i >= x.s && i <= x.e)) cls.push('nest');
     if (st.picked.has(i)) cls.push('sel');
     return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(ch)}">${esc(ch)}</button>`;
   }).join('');
@@ -329,23 +396,22 @@ function renderT(li) {
   const fb = li.querySelector('.pal [data-flag]'); fb.disabled = !selOn; fb.classList.toggle('on', !!selSeg && selSeg.f);
   li.querySelector('.pal [data-clear]').disabled = !selOn; li.querySelector('.pal [data-desel]').disabled = !selOn;
   li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
-  const w = li.querySelector('.who'); w.hidden = !st.inv.on;
-  const items = [], flags = [];
-  if (st.inv.on) items.push(carHtml('', 'inv', false, st.inv.mark, st.inv.who));
-  [...st.segs].sort((a, b) => a.s - b.s).forEach((g) => {
-    const text = chars.slice(g.s, g.e + 1).join('');
-    if (g.f) flags.push(flagHtml(text, g.mark));
-    if (g.r) items.push(carHtml(text, g.r, g.f, g.mark));
-  });
-  li.querySelector('.build').innerHTML = trainHtml(items, flags);
-  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label.';
+  li.querySelector('.who').hidden = !st.inv.on;
+  li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv);
+  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label. Label a whole clause as a white engine, then label the pieces inside it.';
 }
 
 function labelSel(li, r, flagToggle) {
   const st = tget(li.dataset.k), sp = span(st); if (!sp) return;
   const [a, b] = sp;
   let g = st.segs.find((x) => x.s === a && x.e === b);
-  if (!g) { st.segs = st.segs.filter((x) => x.e < a || x.s > b); g = { s: a, e: b, r: null, f: false }; st.segs.push(g); }
+  if (!g) {
+    // Overlaps are replaced, except nesting: pieces inside a white engine (a clause on a sticky note) are kept.
+    st.segs = st.segs.filter((x) => x.e < a || x.s > b
+      || (r === 'wengine' && x.s >= a && x.e <= b)
+      || (x.r === 'wengine' && a >= x.s && b <= x.e));
+    g = { s: a, e: b, r: null, f: false }; st.segs.push(g);
+  }
   if (flagToggle) g.f = !g.f; else g.r = g.r === r ? null : r;
   if (!g.r && !g.f) st.segs = st.segs.filter((x) => x !== g);
   st.segs.forEach((x) => delete x.mark); delete st.inv.mark;
@@ -364,9 +430,7 @@ function checkT(li) {
 }
 
 function tcardHtml(c, i, k, mk) {
-  const key = keySegs(c), items = [], flags = [];
-  if (c.z) items.push(carHtml('', 'inv', false, '', c.z));
-  key.filter((x) => x.r !== 'skip').forEach((x) => { if (x.f) flags.push(flagHtml(x.x)); if (x.r) items.push(carHtml(x.x, x.r, x.f)); });
+  const key = keySegs(c).filter((x) => x.r !== 'skip');
   return `<li class="tcard" data-k="${k}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
   ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
   <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
@@ -374,19 +438,14 @@ function tcardHtml(c, i, k, mk) {
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>
   <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><span class="score"></span></div>
-  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml(items, flags)}</div></li>`;
+  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml([...c.q], key, c.z ? { on: true, who: c.z } : null)}</div></li>`;
 }
 
 app.addEventListener('click', (e) => {
   const li = e.target.closest('.tcard'); if (!li) return;
   const st = tget(li.dataset.k);
   const t = e.target.closest('.tile[data-i]');
-  if (t) {
-    // tap = toggle that character; select as many as you like, labelled or not, then label them as one piece
-    const i = +t.dataset.i;
-    if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i);
-    renderT(li); return;
-  }
+  if (t) { const i = +t.dataset.i; if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i); renderT(li); return; }
   const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.picked.clear(); renderT(li); return; }
   if (e.target.closest('[data-flag]')) { labelSel(li, null, true); return; }
   if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }

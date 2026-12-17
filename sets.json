@@ -430,6 +430,239 @@
        ]
       }
      ]
+    },
+    {
+     "title": "Scene 4 · Sticky-note trains (Lesson 6)",
+     "cards": [
+      {
+       "q": "私が住んでいる町は広い。",
+       "a": "The town I live in is big.",
+       "t": [
+        {
+         "x": "私が住んでいる",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "私が",
+           "r": "carriage"
+          },
+          {
+           "x": "住んで",
+           "r": "wengine"
+          },
+          {
+           "x": "いる",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "町は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "広い",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "The whole clause 私が住んでいる is one sticky note on 町, with its own little train inside"
+       ],
+       "z": "the town"
+      },
+      {
+       "q": "母が作る肉は高い。",
+       "a": "The meat Mom makes is expensive.",
+       "t": [
+        {
+         "x": "母が作る",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "母が",
+           "r": "carriage"
+          },
+          {
+           "x": "作る",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "肉は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "高い",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "母が作る describes 肉: a mini train on a sticky note"
+       ],
+       "z": "the meat Mom makes"
+      },
+      {
+       "q": "外に立っている女の子は私の友達だ。",
+       "a": "The girl standing outside is my friend.",
+       "t": [
+        {
+         "x": "外に立っている",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "外に",
+           "r": "white"
+          },
+          {
+           "x": "立って",
+           "r": "wengine"
+          },
+          {
+           "x": "いる",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "女の子は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "私の",
+         "r": "wengine"
+        },
+        {
+         "x": "友達だ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "Two sticky notes: the clause on 女の子, and 私の on 友達"
+       ],
+       "z": "the girl"
+      },
+      {
+       "q": "走っている犬は弟の犬だ。",
+       "a": "The running dog is my younger brother's dog.",
+       "t": [
+        {
+         "x": "走っている",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "走って",
+           "r": "wengine"
+          },
+          {
+           "x": "いる",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "犬は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "弟の",
+         "r": "wengine"
+        },
+        {
+         "x": "犬だ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "走っている has no carriage of its own: the dog is the one running"
+       ],
+       "z": "the running dog"
+      },
+      {
+       "q": "先生が見ている山は高い。",
+       "a": "The mountain the teacher is looking at is tall.",
+       "t": [
+        {
+         "x": "先生が見ている",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "先生が",
+           "r": "carriage"
+          },
+          {
+           "x": "見て",
+           "r": "wengine"
+          },
+          {
+           "x": "いる",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "山は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "高い",
+         "r": "engine"
+        }
+       ],
+       "n": [],
+       "z": "the mountain"
+      },
+      {
+       "q": "姉は兄が持っている本を見ている。",
+       "a": "My older sister is looking at the book my older brother is holding.",
+       "t": [
+        {
+         "x": "姉は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "兄が持っている",
+         "r": "wengine",
+         "k": [
+          {
+           "x": "兄が",
+           "r": "carriage"
+          },
+          {
+           "x": "持って",
+           "r": "wengine"
+          },
+          {
+           "x": "いる",
+           "r": "engine"
+          }
+         ]
+        },
+        {
+         "x": "本を",
+         "r": "white"
+        },
+        {
+         "x": "見て",
+         "r": "wengine"
+        },
+        {
+         "x": "いる",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "A sticky note rides on the を car, and 見て hooks onto いる"
+       ],
+       "z": "my older sister"
+      }
+     ]
     }
    ]
   },
