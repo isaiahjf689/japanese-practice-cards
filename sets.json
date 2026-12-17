@@ -79,12 +79,17 @@
        "a": "She isn't well.",
        "t": [
         {
-         "x": "元気ではない",
+         "x": "元気では",
+         "r": "wengine",
+         "f": 1
+        },
+        {
+         "x": "ない",
          "r": "engine"
         }
        ],
        "n": [
-        "Also fine: 元気で 📝 + は 🚩 + ない 🚂 (= well, doesn't hold)"
+        "元気で is だ's て-form: a white engine (it could be 元気だ). は flags it, and ない is the engine: being well doesn't exist"
        ],
        "z": "my older sister"
       },
@@ -389,11 +394,17 @@
          "r": "skip"
         },
         {
-         "x": "高くない",
+         "x": "高く",
+         "r": "wengine"
+        },
+        {
+         "x": "ない",
          "r": "engine"
         }
        ],
-       "n": [],
+       "n": [
+        "高く could be the engine 高い, so it's a white engine hooked onto ない, the real engine"
+       ],
        "z": "the car"
       },
       {
