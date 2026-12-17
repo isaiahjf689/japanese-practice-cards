@@ -155,6 +155,14 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .flagpole{position:absolute;left:6px;top:-30px;width:2px;height:30px;background:#d7dbe6}
 .flagpole::after{content:"は";position:absolute;left:2px;top:0;width:22px;height:15px;background:var(--flag);color:#fff;font:700 10px/15px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
 @keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}
+.flags{display:flex;gap:18px;align-items:flex-end;margin:-18px 0 14px;padding:0 4px;min-height:58px;border-bottom:1px dashed #c9cde055;padding-bottom:6px;width:max-content;min-width:100%}
+.fpost{display:flex;flex-direction:column;align-items:flex-start;animation:roll .45s cubic-bezier(.2,.9,.3,1.2) both}
+.fpost .pole{position:relative;width:3px;height:40px;background:#d7dbe6;border-radius:2px}
+.fpost .pole::after{content:"は";position:absolute;left:3px;top:0;width:34px;height:22px;background:var(--flag);color:#fff;font:700 12px/22px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
+.flbl{color:#fff;font:700 15px/1.2 "Zen Kaku Gothic New",sans-serif;margin-top:4px;padding:2px 8px;border-radius:8px;background:#ffffff1a}
+.fpost.ok .flbl{outline:3px solid #22a06b}.fpost.bad .flbl{outline:3px solid var(--flag)}
+.who[hidden]{display:none}
+.picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
 .k-flag{align-self:flex-end;margin-bottom:10px}
 .k-flag .post{position:relative;width:2px;height:62px;background:#d7dbe6;margin:0 auto}
 .k-flag .post::after{content:"";position:absolute;left:2px;top:0;width:30px;height:20px;background:var(--flag);clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
@@ -248,7 +256,7 @@ function deck(s) {
   app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
-  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine (describes or hooks on)</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は, can sit on a car)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the first and last character of a piece, then pick what it is. Tapping a labelled piece selects it: pick a new label, or tap another character to stretch it. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
+  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine (describes or hooks on)</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は, can sit on a car)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train, apart from the cars. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
     ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
@@ -284,8 +292,9 @@ app.addEventListener('click', (e) => {
 // ---------- Train builder ----------
 const ROLES = { carriage: 'Carriage', white: 'White car', wengine: 'White engine', engine: 'Engine' };
 const PUNCT = /[。、！？「」・\s]/;
-const tstate = new Map(); // key -> {segs:[{s,e,r,f}], sel:[a,b]|null, anchor, inv:{on,who}}
-const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], sel: null, anchor: null, inv: { on: false, who: '' } }); return tstate.get(k); };
+const tstate = new Map(); // key -> {segs:[{s,e,r,f}], picked:Set<index>, inv:{on,who}}
+const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], picked: new Set(), inv: { on: false, who: '' } }); return tstate.get(k); };
+const span = (st) => st.picked.size ? [Math.min(...st.picked), Math.max(...st.picked)] : null;
 const segAt = (st, i) => st.segs.find((g) => i >= g.s && i <= g.e);
 
 function carHtml(text, r, f, mark, who) {
@@ -293,9 +302,11 @@ function carHtml(text, r, f, mark, who) {
   if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage</span></div><div class="wheels"><i></i><i></i></div></div>`;
   if (!r) return `<div class="car k-flag${m}"><div class="post"></div><span class="lbl">${esc(text)}</span></div>`;
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
-  return `<div class="car k-${r}${f ? ' fl' : ''}${m}">${f ? '<span class="flagpole"></span>' : ''}${smoke}<div class="body"><span class="lbl">${esc(text)}</span><span class="tag">${ROLES[r]}${f ? ' · flagged' : ''}</span></div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const shown = f ? text.replace(/は$/, '') || text : text; // the は flies on its own flag, above the train
+  return `<div class="car k-${r}${f ? ' fl' : ''}${m}">${smoke}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${ROLES[r]}${f ? ' · under the flag' : ''}</span></div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
-const trainHtml = (items) => `<div class="rail"><div class="track">${items.length ? items.join('') : '<span class="empty">Tap characters, then pick a part to start building the train.</span>'}</div></div>`;
+const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span></div>`;
+const trainHtml = (items, flags = []) => `<div class="rail">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : '<span class="empty">Tap characters, then pick a part to start building the train.</span>'}</div></div>`;
 
 function keySegs(c) { // key entries with positions
   let pos = 0; const q = c.q, out = [];
@@ -305,29 +316,34 @@ function keySegs(c) { // key entries with positions
 
 function renderT(li) {
   const c = li._c, st = tget(li.dataset.k), chars = [...c.q];
-  const selOn = st.sel != null;
+  const sp = span(st), selOn = !!sp;
   li.querySelector('.tiles').innerHTML = chars.map((ch, i) => {
     if (PUNCT.test(ch)) return `<span class="tile p">${esc(ch)}</span>`;
     const g = segAt(st, i), cls = ['tile'];
     if (g) { if (g.r) cls.push('r-' + g.r); if (g.f) cls.push('f'); if (g.mark) cls.push(g.mark); }
-    if (selOn && i >= st.sel[0] && i <= st.sel[1]) cls.push('sel');
+    if (st.picked.has(i)) cls.push('sel');
     return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(ch)}">${esc(ch)}</button>`;
   }).join('');
-  const selSeg = selOn && st.segs.find((g) => g.s === st.sel[0] && g.e === st.sel[1]);
+  const selSeg = selOn && st.segs.find((g) => g.s === sp[0] && g.e === sp[1]);
   li.querySelectorAll('.pal [data-r]').forEach((b) => { b.disabled = !selOn; b.classList.toggle('on', !!selSeg && selSeg.r === b.dataset.r); });
   const fb = li.querySelector('.pal [data-flag]'); fb.disabled = !selOn; fb.classList.toggle('on', !!selSeg && selSeg.f);
-  li.querySelector('.pal [data-clear]').disabled = !selOn;
+  li.querySelector('.pal [data-clear]').disabled = !selOn; li.querySelector('.pal [data-desel]').disabled = !selOn;
   li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
   const w = li.querySelector('.who'); w.hidden = !st.inv.on;
-  const items = [];
+  const items = [], flags = [];
   if (st.inv.on) items.push(carHtml('', 'inv', false, st.inv.mark, st.inv.who));
-  [...st.segs].sort((a, b) => a.s - b.s).forEach((g) => items.push(carHtml(chars.slice(g.s, g.e + 1).join(''), g.r, g.f, g.mark)));
-  li.querySelector('.build').innerHTML = trainHtml(items);
+  [...st.segs].sort((a, b) => a.s - b.s).forEach((g) => {
+    const text = chars.slice(g.s, g.e + 1).join('');
+    if (g.f) flags.push(flagHtml(text, g.mark));
+    if (g.r) items.push(carHtml(text, g.r, g.f, g.mark));
+  });
+  li.querySelector('.build').innerHTML = trainHtml(items, flags);
+  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label.';
 }
 
 function labelSel(li, r, flagToggle) {
-  const st = tget(li.dataset.k); if (!st.sel) return;
-  const [a, b] = st.sel;
+  const st = tget(li.dataset.k), sp = span(st); if (!sp) return;
+  const [a, b] = sp;
   let g = st.segs.find((x) => x.s === a && x.e === b);
   if (!g) { st.segs = st.segs.filter((x) => x.e < a || x.s > b); g = { s: a, e: b, r: null, f: false }; st.segs.push(g); }
   if (flagToggle) g.f = !g.f; else g.r = g.r === r ? null : r;
@@ -348,16 +364,17 @@ function checkT(li) {
 }
 
 function tcardHtml(c, i, k, mk) {
-  const key = keySegs(c), chars = [...c.q], items = [];
+  const key = keySegs(c), items = [], flags = [];
   if (c.z) items.push(carHtml('', 'inv', false, '', c.z));
-  key.filter((x) => x.r !== 'skip').forEach((x) => items.push(carHtml(x.x, x.r, x.f)));
+  key.filter((x) => x.r !== 'skip').forEach((x) => { if (x.f) flags.push(flagHtml(x.x)); if (x.r) items.push(carHtml(x.x, x.r, x.f)); });
   return `<li class="tcard" data-k="${k}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
   ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
-  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button></div>
+  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
+  <p class="picked"></p>
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>
   <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><span class="score"></span></div>
-  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml(items)}</div></li>`;
+  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml(items, flags)}</div></li>`;
 }
 
 app.addEventListener('click', (e) => {
@@ -365,19 +382,15 @@ app.addEventListener('click', (e) => {
   const st = tget(li.dataset.k);
   const t = e.target.closest('.tile[data-i]');
   if (t) {
-    const i = +t.dataset.i, g = segAt(st, i);
-    if (st.anchor != null) {
-      // second tap: stretch the selection to this tile (works across labelled pieces, e.g. 学生 + だ)
-      if (!(st.sel && i >= st.sel[0] && i <= st.sel[1] && st.sel[0] === st.sel[1])) st.sel = [Math.min(st.sel[0], i), Math.max(st.sel[1], i)];
-      st.anchor = null;
-    } else if (st.sel && i >= st.sel[0] && i <= st.sel[1]) { st.sel = null; }
-    else if (g) { st.sel = [g.s, g.e]; st.anchor = g.s; }
-    else { st.anchor = i; st.sel = [i, i]; }
+    // tap = toggle that character; select as many as you like, labelled or not, then label them as one piece
+    const i = +t.dataset.i;
+    if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i);
     renderT(li); return;
   }
-  const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.sel = null; st.anchor = null; renderT(li); return; }
+  const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.picked.clear(); renderT(li); return; }
   if (e.target.closest('[data-flag]')) { labelSel(li, null, true); return; }
-  if (e.target.closest('[data-clear]')) { if (st.sel) { const [a, b] = st.sel; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.sel = null; st.anchor = null; } renderT(li); return; }
+  if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }
+  if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
   if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); if (st.inv.on) li.querySelector('[data-who]').focus(); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
