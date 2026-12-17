@@ -230,6 +230,17 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .tv-t{font:700 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
 .tv-s{font-size:22px;font-weight:700}
+.tv-btns{display:flex;gap:8px;align-items:center;flex:none}
+.tv-tg{background:#ffffff1f;color:#fff;border:0;border-radius:999px;height:44px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.tview.notools .tv-tg{background:var(--gold);color:#111}
+.tv-tools{flex:none;margin-top:8px;padding:10px;border-radius:14px;background:#ffffff12;max-height:45vh;overflow:auto}
+.tview.notools .tv-tools{display:none}
+.tv-tools .tiles{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tv-tools .pal{display:flex;flex-wrap:wrap;gap:6px}
+.tv-tools .tile{color:#fff;font-size:24px}.tv-tools .tile[class*=" r-"]{color:#1b1a18}.tv-tools .pal{margin:0}
+.tv-tools .who{display:block;margin-top:8px;font:600 14px Inter,system-ui,sans-serif}
+.tv-tools .who input{font-size:16px;margin-left:6px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff40;background:#0006;color:#fff}
+.tv-tools .picked{margin:6px 0 0;font:500 12px Inter,system-ui,sans-serif;opacity:.75}
 .tv-x{background:#ffffff1f;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;cursor:pointer;flex:none}
 .tv-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .tview.live .tv-fit .track>.unit{touch-action:none;cursor:grab;transition:transform .12s}
@@ -424,10 +435,9 @@ function deck(s) {
       if (!raw) { msg.textContent = 'Type a sentence first.'; return; }
       // one card per sentence: split on line breaks and after 。！？
       const parts = raw.split(/\n+/).flatMap((l) => l.match(/[^。！？!?]+[。！？!?]?/g) || []).map((x) => x.trim()).filter(Boolean);
-      const list = readMine();
-      parts.forEach((q) => list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q }));
-      writeMine(list); deck(mergedSet());
-      const cards = app.querySelectorAll('.tcard'); cards[cards.length - parts.length]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const fresh = parts.map((q) => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q }));
+      writeMine([...fresh, ...readMine()]); // newest first, right under the box
+      const y = window.scrollY; deck(mergedSet()); window.scrollTo(0, y); // stay where you are
     };
     document.getElementById('mybuild').onclick = add;
   }
@@ -618,10 +628,10 @@ function keySegs(c) { // flatten the key (with nested "k" children for clauses) 
   return out;
 }
 
-function renderT(li) {
+function paintControls(root, li) {
   const c = li._c, st = tget(li.dataset.k), chars = [...c.q];
   const sp = span(st), selOn = !!sp;
-  li.querySelector('.tiles').innerHTML = chars.map((ch, i) => {
+  root.querySelector('.tiles').innerHTML = chars.map((ch, i) => {
     if (PUNCT.test(ch)) return `<span class="tile p">${esc(ch)}</span>`;
     const g = inner(st, i), cls = ['tile'];
     if (g) { if (g.r) cls.push('r-' + g.r); if (st.segs.some((x) => x.f && i >= x.s && i <= x.e)) cls.push('f'); if (g.mark) cls.push(g.mark); }
@@ -630,15 +640,21 @@ function renderT(li) {
     return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(ch)}">${esc(ch)}</button>`;
   }).join('');
   const selSeg = selOn && st.segs.find((g) => g.s === sp[0] && g.e === sp[1]);
-  li.querySelectorAll('.pal [data-r]').forEach((b) => { b.disabled = !selOn; b.classList.toggle('on', !!selSeg && selSeg.r === b.dataset.r); });
-  const fb = li.querySelector('.pal [data-flag]'); fb.disabled = !selOn; fb.classList.toggle('on', !!selSeg && selSeg.f);
-  li.querySelector('.pal [data-clear]').disabled = !selOn; li.querySelector('.pal [data-desel]').disabled = !selOn;
-  li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
-  li.querySelector('.who').hidden = !st.inv.on;
-  li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv, false, st.order);
+  root.querySelectorAll('.pal [data-r]').forEach((b) => { b.disabled = !selOn; b.classList.toggle('on', !!selSeg && selSeg.r === b.dataset.r); });
+  const fb = root.querySelector('.pal [data-flag]'); fb.disabled = !selOn; fb.classList.toggle('on', !!selSeg && selSeg.f);
+  root.querySelector('.pal [data-clear]').disabled = !selOn; root.querySelector('.pal [data-desel]').disabled = !selOn;
+  root.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
+  root.querySelector('.who').hidden = !st.inv.on;
+  const wi = root.querySelector('[data-who]'); if (wi && document.activeElement !== wi) wi.value = st.inv.who || '';
+  const pk = root.querySelector('.picked'); if (pk) pk.textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : (root === li ? 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Drag cars along the rails to rearrange them. Label a whole clause as a white engine, then label the pieces inside it.' : 'Tap characters, then a label. Drag cars to rearrange.');
+}
+function renderT(li) {
+  const st = tget(li.dataset.k);
+  paintControls(li, li);
+  li.querySelector('.build').innerHTML = trainHtml([...li._c.q], st.segs, st.inv, false, st.order);
   saveState(li.dataset.k, st);
-  const wi = li.querySelector('[data-who]'); if (wi && document.activeElement !== wi) wi.value = st.inv.who || '';
-  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Drag cars along the rails to rearrange them. Label a whole clause as a white engine, then label the pieces inside it.';
+  const ov = document.querySelector('.tview.live');
+  if (ov && ov.dataset.k === li.dataset.k) { paintControls(ov, li); ov._render(); ov._fit(); }
 }
 
 function labelSel(li, r, flagToggle) {
@@ -673,7 +689,7 @@ function tcardHtml(c, i, k, mk, si = 0) {
   const key = keySegs(c).filter((x) => x.r !== 'skip'), own = !c.t;
   return `<li class="tcard${own ? ' own' : ''}" data-k="${k}" data-si="${si}" data-ci="${i}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
   ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
-  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-time" data-r="time">⏰ Time</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
+  <div class="pal">${PAL_HTML}</div>
   <p class="picked"></p>
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>
@@ -684,13 +700,7 @@ function tcardHtml(c, i, k, mk, si = 0) {
 app.addEventListener('click', (e) => {
   const li = e.target.closest('.tcard'); if (!li) return;
   const st = tget(li.dataset.k);
-  const t = e.target.closest('.tile[data-i]');
-  if (t) { const i = +t.dataset.i; if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i); renderT(li); return; }
-  const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.picked.clear(); renderT(li); return; }
-  if (e.target.closest('[data-flag]')) { const b = e.target.closest('[data-flag]'); if (!b.disabled) { labelSel(li, null, true); st.picked.clear(); renderT(li); } return; }
-  if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }
-  if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
-  if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); return; }
+  if (trainAct(e, li)) return;
   const v = e.target.closest('[data-view]');
   if (v) { if (v.dataset.view === 'key') openView(li._c.q, li.querySelector('.keytrain .rail'), 'Dolly’s train'); else openView(li._c.q, null, 'Your train · drag cars to rearrange', li); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
@@ -698,12 +708,26 @@ app.addEventListener('click', (e) => {
   if (e.target.closest('[data-del]')) { writeMine(readMine().filter((m) => 'mine-' + m.id !== li.dataset.k)); tstate.delete(li.dataset.k); saveState(li.dataset.k, null); deck(mergedSet()); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); saveState(li.dataset.k, null); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
+// Building actions, shared by the card and the full-screen view.
+function trainAct(e, li) {
+  const st = tget(li.dataset.k);
+  const t = e.target.closest('.tile[data-i]');
+  if (t) { const i = +t.dataset.i; if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i); renderT(li); return true; }
+  const r = e.target.closest('[data-r]'); if (r) { if (!r.disabled) { labelSel(li, r.dataset.r); st.picked.clear(); renderT(li); } return true; }
+  const fb = e.target.closest('[data-flag]'); if (fb) { if (!fb.disabled) { labelSel(li, null, true); st.picked.clear(); renderT(li); } return true; }
+  if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return true; }
+  if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return true; }
+  if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); return true; }
+  return false;
+}
+const PAL_HTML = '<button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-time" data-r="time">⏰ Time</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button>';
 // Full-screen view of a train, scaled to fit (turn the phone sideways for long ones).
 function openView(sentence, rail, title, live) {
   const ov = document.createElement('div');
   ov.className = 'tview' + (live ? ' live' : '');
   if (live) ov.dataset.k = live.dataset.k;
-  ov.innerHTML = `<div class="tv-top"><div><div class="tv-t">${esc(title)}</div><div class="tv-s jp">${esc(sentence)}</div></div><button class="tv-x" aria-label="Close">×</button></div><div class="tv-stage"><div class="tv-fit"></div></div>`;
+  const tools = live ? `<div class="tv-tools tcard-like"><div class="tiles"></div><div class="pal">${PAL_HTML}</div><label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label><p class="picked"></p></div>` : '';
+  ov.innerHTML = `<div class="tv-top"><div><div class="tv-t">${esc(title)}</div>${live ? '' : `<div class="tv-s jp">${esc(sentence)}</div>`}</div><div class="tv-btns">${live ? '<button class="tv-tg" aria-label="Show or hide the building tools">✎ Tools</button>' : ''}<button class="tv-x" aria-label="Close">×</button></div></div>${tools}<div class="tv-stage"><div class="tv-fit"></div></div>`;
   const box = ov.querySelector('.tv-fit');
   // Your train is live: it's drawn from the card's state, so rearranging here updates the card too.
   ov._render = () => {
@@ -722,6 +746,12 @@ function openView(sentence, rail, title, live) {
   fit(); addEventListener('resize', fit);
   const close = () => { removeEventListener('resize', fit); ov.remove(); document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   ov.querySelector('.tv-x').onclick = close;
+  if (live) {
+    paintControls(ov, live);
+    ov.addEventListener('click', (e) => trainAct(e, live));
+    ov.addEventListener('input', (e) => { const inp = e.target.closest('[data-who]'); if (!inp) return; const st = tget(live.dataset.k); st.inv.who = inp.value; renderT(live); });
+    ov.querySelector('.tv-tg').onclick = () => { ov.classList.toggle('notools'); fit(); };
+  }
   ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
 }
