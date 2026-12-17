@@ -209,6 +209,29 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 @keyframes tick{to{transform:rotate(360deg)}}
 .tile.r-time{border-bottom-color:#b98a3e;background:color-mix(in srgb,#e9c98b 35%,transparent)}
 .pal .c-time{border-color:#b98a3e;color:#9a6a00}
+
+.body{padding:6px 9px 4px;min-width:0}
+.lbl{font-size:16px}
+.tag{font-size:8.5px;letter-spacing:.06em}
+.k-white .body{border-top-width:5px}
+.pbadge{position:absolute;top:-10px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;color:#fff;font:700 11.5px/20px "Zen Kaku Gothic New",sans-serif;text-align:center;z-index:2;box-shadow:0 2px 4px #0005}
+.p-o .body{border-top-color:#d2691e}.p-o .pbadge{background:#d2691e}
+.p-ni .body{border-top-color:#2f6fd6}.p-ni .pbadge{background:#2f6fd6}
+.p-de .body{border-top-color:#1f9e78}.p-de .pbadge{background:#1f9e78}
+.p-he .body{border-top-color:#8e44ad}.p-he .pbadge{background:#8e44ad}
+.p-to .body{border-top-color:#c2456b}.p-to .pbadge{background:#c2456b}
+.p-kara .body,.p-made .body{border-top-color:#6b7280}.p-kara .pbadge,.p-made .pbadge{background:#6b7280}
+.k-white.p-o .body{background:linear-gradient(#fff,#fbeee2)}.k-white.p-ni .body{background:linear-gradient(#fff,#e7effc)}.k-white.p-de .body{background:linear-gradient(#fff,#e2f5ee)}.k-white.p-he .body{background:linear-gradient(#fff,#f1e6f8)}.k-white.p-to .body{background:linear-gradient(#fff,#fbe6ec)}
+.k-carriage .body{padding-right:14px}
+.k-engine .body{padding-right:18px}
+.mini-btn{min-height:30px!important;font-size:12px!important;padding:0 8px!important;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0}
+.tview{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:linear-gradient(180deg,#141a33,#2a2048);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.tv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tv-t{font:700 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.tv-s{font-size:22px;font-weight:700}
+.tv-x{background:#ffffff1f;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;cursor:pointer;flex:none}
+.tv-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+.tv-fit .rail{margin:0;background:transparent;overflow:visible}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -368,23 +391,26 @@ function engineKind(t) {
   if (/い$/.test(t)) return { k: 'adj', neg, past };
   return { k: 'verb', neg, past };
 }
-const EK = { verb: ['does', '▶'], da: ['A = B', '='], adj: ['is (い-adj)', '◆'] };
+const EK = { verb: ['does', '▶'], da: ['A = B', '='], adj: ['is', '◆'] };
 
 // What job each car does, from its particle (Dolly's logical particles).
-const PROLE = [['から', 'starting point'], ['まで', 'up to / until'], ['を', 'thing acted on'], ['に', 'target / where it is'], ['へ', 'direction'], ['で', 'where it happens / by means of'], ['と', 'together with']];
-const carRole = (t) => (PROLE.find(([p]) => t.endsWith(p)) || [, ''])[1];
-const subjRole = (ek) => !ek ? 'subject' : ek.k === 'verb' ? 'the doer' : ek.k === 'da' ? 'the A in A = B' : 'the thing described';
+const PROLE = [['から', 'from', 'kara'], ['まで', 'until', 'made'], ['を', 'acted on', 'o'], ['に', 'target', 'ni'], ['へ', 'direction', 'he'], ['で', 'place / means', 'de'], ['と', 'with', 'to']];
+const carP = (t) => PROLE.find(([p]) => t.endsWith(p));
+const carRole = (t) => (carP(t) || [, ''])[1];
+const subjRole = (ek) => !ek ? 'subject' : ek.k === 'verb' ? 'doer' : ek.k === 'da' ? 'A (= B)' : 'described';
 function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   const m = (mark ? ' ' + mark : '') + extra;
-  if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage · ${subj}</span></div><div class="wheels"><i></i><i></i></div></div>`;
+  if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">${subj}</span></div><div class="wheels"><i></i><i></i></div></div>`;
   const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
   const ek = r === 'engine' ? engineKind(shown) : null;
-  const tag = r === 'time' ? 'Time · when' : hook ? 'White engine · hook: how / and then' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? `Carriage · ${subj}` : r === 'white' ? `White car${carRole(shown) ? ' · ' + carRole(shown) : ''}` : ROLES[r];
+  const cp = r === 'white' ? carP(shown) : null;
+  const tag = r === 'time' ? 'when' : hook ? 'hook · how / then' : ek ? `${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? subj : r === 'white' ? (cp ? cp[1] : 'white car') : r === 'wengine' ? 'white engine' : ROLES[r];
   const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
   const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
   const clock = r === 'time' ? '<span class="clock" aria-hidden="true"><i></i><i></i></span>' : '';
-  return `<div class="car k-${r}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}${clock}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const pbadge = cp ? `<span class="pbadge">${cp[0]}</span>` : '';
+  return `<div class="car k-${r}${cp ? ' p-' + cp[2] : ''}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}${clock}${pbadge}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · 🚩' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
 
@@ -396,7 +422,7 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const isNote = (g) => g.r === 'wengine' && !isHook(shownText(txt(g), g.f));
   const eng = top.find((g) => g.r === 'engine');
   const hooked = top.some((g) => g.r === 'wengine' && isHook(shownText(txt(g), g.f)));
-  const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'the one that exists'
+  const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'exists'
     : subjRole(eng ? engineKind(shownText(txt(eng), eng.f)) : null);
   const notesFor = new Map(), loose = [];
   top.forEach((g, i) => {
@@ -504,8 +530,8 @@ function tcardHtml(c, i, k, mk) {
   <p class="picked"></p>
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>
-  <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><span class="score"></span></div>
-  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml([...c.q], key, c.z ? { on: true, who: c.z } : null)}</div></li>`;
+  <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><button class="btn" data-view="me">⛶ View train</button><span class="score"></span></div>
+  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train <button class="btn mini-btn" data-view="key">⛶ View</button></h4><div class="keytrain">${trainHtml([...c.q], key, c.z ? { on: true, who: c.z } : null)}</div></div></li>`;
 }
 
 app.addEventListener('click', (e) => {
@@ -518,10 +544,32 @@ app.addEventListener('click', (e) => {
   if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }
   if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
   if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); return; }
+  const v = e.target.closest('[data-view]');
+  if (v) { const src = v.dataset.view === 'key' ? li.querySelector('.keytrain .rail') : li.querySelector('.build .rail'); openView(li._c.q, src, v.dataset.view === 'key' ? 'Dolly’s train' : 'Your train'); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
+// Full-screen view of a train, scaled to fit (turn the phone sideways for long ones).
+function openView(sentence, rail, title) {
+  if (!rail) return;
+  const ov = document.createElement('div');
+  ov.className = 'tview';
+  ov.innerHTML = `<div class="tv-top"><div><div class="tv-t">${esc(title)}</div><div class="tv-s jp">${esc(sentence)}</div></div><button class="tv-x" aria-label="Close">×</button></div><div class="tv-stage"><div class="tv-fit"></div></div>`;
+  const clone = rail.cloneNode(true); ov.querySelector('.tv-fit').appendChild(clone);
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const fit = () => {
+    const box = ov.querySelector('.tv-fit'); box.style.zoom = 1;
+    const st = ov.querySelector('.tv-stage'), w = clone.scrollWidth, h = clone.scrollHeight;
+    box.style.zoom = Math.max(0.4, Math.min(2.2, (st.clientWidth - 24) / w, (st.clientHeight - 24) / h));
+  };
+  fit(); addEventListener('resize', fit);
+  const close = () => { removeEventListener('resize', fit); ov.remove(); document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  ov.querySelector('.tv-x').onclick = close;
+  ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+}
+
 // Drag a car or engine along the rails to rearrange the train.
 let drag = null;
 app.addEventListener('pointerdown', (e) => {
