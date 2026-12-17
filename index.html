@@ -425,6 +425,7 @@ function engineKind(t) {
   if (/だった$/.test(t)) return { k: 'da', neg, past: true };
   if (/(分|向|見つ|助)かった$/.test(t)) return { k: 'verb', neg, past: true };
   if (/かった$/.test(t)) return { k: 'adj', neg, past: true };
+  if (/(嫌い|きれい|綺麗)だ$/.test(t)) return { k: 'da', neg, past };
   if (/[んい]だ$/.test(t) || /た$/.test(t)) return { k: 'verb', neg, past: true };
   if (/だ$/.test(t)) return { k: 'da', neg, past };
   if (/い$/.test(t)) return { k: 'adj', neg, past };

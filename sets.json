@@ -1,63 +1,37 @@
 {
  "sets": [
   {
-   "id": "train-builder-1-7",
+   "id": "dolly-1-7",
    "title": "Build the train: Lessons 1–7",
    "icon": "🚂",
    "mode": "train",
-   "sub": "Label every piece, check it, then compare with Dolly's train · Kaishi 1–409",
+   "sub": "Only grammar from Cure Dolly Lessons 1–7 · Kaishi 1–409",
    "sections": [
     {
-     "title": "Scene 1 · My older sister",
+     "title": "Scene 1 · A quiet day at home",
      "cards": [
       {
-       "q": "姉は学生だ。",
-       "a": "My older sister is a student.",
+       "q": "外は白い。",
+       "a": "Outside is white.",
        "t": [
         {
-         "x": "姉は",
+         "x": "外は",
          "r": null,
          "f": 1
         },
         {
-         "x": "学生だ",
+         "x": "白い",
          "r": "engine"
         }
        ],
        "n": [
-        "姉は is a flag above the train; the carriage is an invisible ∅が (= my older sister)"
+        "外は is the flag; ∅が is what's described"
        ],
-       "z": "my older sister"
+       "z": "outside"
       },
       {
-       "q": "毎日学校に歩いて行く。",
-       "a": "She walks to school every day.",
-       "t": [
-        {
-         "x": "毎日",
-         "r": "time"
-        },
-        {
-         "x": "学校に",
-         "r": "white"
-        },
-        {
-         "x": "歩いて",
-         "r": "wengine"
-        },
-        {
-         "x": "行く",
-         "r": "engine"
-        }
-       ],
-       "n": [
-        "歩いて hooks onto 行く: goes, in a walking way"
-       ],
-       "z": "my older sister"
-      },
-      {
-       "q": "今日は行かない。",
-       "a": "Today she isn't going.",
+       "q": "今日は雨ではない。",
+       "a": "Today it isn't raining.",
        "t": [
         {
          "x": "今日は",
@@ -65,21 +39,7 @@
          "f": 1
         },
         {
-         "x": "行かない",
-         "r": "engine"
-        }
-       ],
-       "n": [
-        "今日 is a time car at the back of the train, with a は flag flying over it"
-       ],
-       "z": "my older sister"
-      },
-      {
-       "q": "元気ではない。",
-       "a": "She isn't well.",
-       "t": [
-        {
-         "x": "元気では",
+         "x": "雨では",
          "r": "wengine",
          "f": 1
         },
@@ -89,14 +49,19 @@
         }
        ],
        "n": [
-        "元気で is だ's て-form: a white engine (it could be 元気だ). は flags it, and ない is the engine: being well doesn't exist"
+        "雨で is だ opened up (L7): it hooks onto ない, the engine"
        ],
-       "z": "my older sister"
+       "z": "the weather"
       },
       {
-       "q": "部屋にいる。",
-       "a": "She's in her room.",
+       "q": "姉は部屋にいる。",
+       "a": "My older sister is in her room.",
        "t": [
+        {
+         "x": "姉は",
+         "r": null,
+         "f": 1
+        },
         {
          "x": "部屋に",
          "r": "white"
@@ -127,26 +92,88 @@
         }
        ],
        "n": [
-        "見て hooks onto the exists engine いる"
+        "L4: いる is the engine; 見て tells us what she's doing"
        ],
        "z": "my older sister"
+      },
+      {
+       "q": "古い本だ。",
+       "a": "It's an old book.",
+       "t": [
+        {
+         "x": "古い",
+         "r": "wengine"
+        },
+        {
+         "x": "本だ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "古い is a white engine describing 本 (L6)"
+       ],
+       "z": "the book"
+      },
+      {
+       "q": "姉の大切な本だ。",
+       "a": "It's my sister's precious book.",
+       "t": [
+        {
+         "x": "姉の",
+         "r": "wengine"
+        },
+        {
+         "x": "大切な",
+         "r": "wengine"
+        },
+        {
+         "x": "本だ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "の and な both describe 本 (L6)"
+       ],
+       "z": "the book"
+      },
+      {
+       "q": "姉は本が好きだ。",
+       "a": "My sister likes books.",
+       "t": [
+        {
+         "x": "姉は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "本が",
+         "r": "carriage"
+        },
+        {
+         "x": "好きだ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "The carriage is 本が, the thing that's liked; 姉は is only the flag"
+       ]
       }
      ]
     },
     {
-     "title": "Scene 2 · My younger sister's friend's dog",
+     "title": "Scene 2 · My little brother's dog",
      "cards": [
       {
-       "q": "妹には友達がいる。",
-       "a": "My younger sister has a friend.",
+       "q": "弟には犬がいる。",
+       "a": "My younger brother has a dog.",
        "t": [
         {
-         "x": "妹には",
+         "x": "弟には",
          "r": "white",
          "f": 1
         },
         {
-         "x": "友達が",
+         "x": "犬が",
          "r": "carriage"
         },
         {
@@ -155,70 +182,83 @@
         }
        ],
        "n": [
-        "🚩 は flies over the に car: the に car stays in the train"
+        "は flies over the に car"
        ]
       },
       {
-       "q": "その友達の犬は全く動かない。",
-       "a": "That friend's dog doesn't move at all.",
+       "q": "大きい白い犬だ。",
+       "a": "It's a big white dog.",
        "t": [
         {
-         "x": "その",
+         "x": "大きい",
          "r": "wengine"
         },
         {
-         "x": "友達の",
+         "x": "白い",
          "r": "wengine"
         },
+        {
+         "x": "犬だ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "Two white engines on one noun"
+       ],
+       "z": "the dog"
+      },
+      {
+       "q": "名前はまだない。",
+       "a": "It doesn't have a name yet.",
+       "t": [
+        {
+         "x": "名前は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "まだ",
+         "r": "skip"
+        },
+        {
+         "x": "ない",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "ない: non-existence is an adjective engine (L7)"
+       ],
+       "z": "a name"
+      },
+      {
+       "q": "犬は川に走った。",
+       "a": "The dog ran to the river.",
+       "t": [
         {
          "x": "犬は",
          "r": null,
          "f": 1
         },
         {
-         "x": "全く",
-         "r": "skip"
+         "x": "川に",
+         "r": "white"
         },
         {
-         "x": "動かない",
+         "x": "走った",
          "r": "engine"
         }
        ],
        "n": [
-        "その and 友達の describe 犬; 犬は is the flag, the carriage is ∅が (= the dog)"
+        "た-form past (L4)"
        ],
        "z": "the dog"
       },
       {
-       "q": "いつも家の前にいる。",
-       "a": "It's always in front of the house.",
+       "q": "弟は犬を呼んだ。",
+       "a": "My brother called the dog.",
        "t": [
         {
-         "x": "いつも",
-         "r": "skip"
-        },
-        {
-         "x": "家の",
-         "r": "wengine"
-        },
-        {
-         "x": "前に",
-         "r": "white"
-        },
-        {
-         "x": "いる",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "the dog"
-      },
-      {
-       "q": "妹は犬を呼ぶ。",
-       "a": "My younger sister calls the dog.",
-       "t": [
-        {
-         "x": "妹は",
+         "x": "弟は",
          "r": null,
          "f": 1
         },
@@ -227,137 +267,75 @@
          "r": "white"
         },
         {
-         "x": "呼ぶ",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "my younger sister"
-      },
-      {
-       "q": "来ない。",
-       "a": "It doesn't come.",
-       "t": [
-        {
-         "x": "来ない",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "the dog"
-      },
-      {
-       "q": "妹の声は小さい。",
-       "a": "My sister's voice is quiet.",
-       "t": [
-        {
-         "x": "妹の",
-         "r": "wengine"
-        },
-        {
-         "x": "声は",
-         "r": null,
-         "f": 1
-        },
-        {
-         "x": "小さい",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "my sister's voice"
-      },
-      {
-       "q": "そろそろ帰る。",
-       "a": "She'll head home soon.",
-       "t": [
-        {
-         "x": "そろそろ",
-         "r": "skip"
-        },
-        {
-         "x": "帰る",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "my younger sister"
-      }
-     ]
-    },
-    {
-     "title": "Scene 3 · Dad's car",
-     "cards": [
-      {
-       "q": "昨日は雨だった。",
-       "a": "Yesterday it rained.",
-       "t": [
-        {
-         "x": "昨日は",
-         "r": "time",
-         "f": 1
-        },
-        {
-         "x": "雨だった",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "the weather"
-      },
-      {
-       "q": "外に出なかった。",
-       "a": "I didn't go outside.",
-       "t": [
-        {
-         "x": "外に",
-         "r": "white"
-        },
-        {
-         "x": "出なかった",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "I (default)"
-      },
-      {
-       "q": "今日は空が青い。",
-       "a": "Today the sky is blue.",
-       "t": [
-        {
-         "x": "今日は",
-         "r": "time",
-         "f": 1
-        },
-        {
-         "x": "空が",
-         "r": "carriage"
-        },
-        {
-         "x": "青い",
+         "x": "呼んだ",
          "r": "engine"
         }
        ],
        "n": [
-        "A flag, then a carriage you can see"
-       ]
+        "ぶ → んだ (L5)"
+       ],
+       "z": "my younger brother"
       },
       {
-       "q": "父は車に向かっている。",
-       "a": "Dad is heading to the car.",
+       "q": "犬は来なかった。",
+       "a": "The dog didn't come.",
        "t": [
         {
-         "x": "父は",
+         "x": "犬は",
          "r": null,
          "f": 1
         },
         {
-         "x": "車に",
+         "x": "来なかった",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "なかった: negative past (L7)"
+       ],
+       "z": "the dog"
+      },
+      {
+       "q": "弟の声が小さかった。",
+       "a": "My brother's voice was small.",
+       "t": [
+        {
+         "x": "弟の",
+         "r": "wengine"
+        },
+        {
+         "x": "声が",
+         "r": "carriage"
+        },
+        {
+         "x": "小さかった",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "い → かった (L7)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Scene 3 · The teacher's town",
+     "cards": [
+      {
+       "q": "先生は日本に住んでいる。",
+       "a": "The teacher lives in Japan.",
+       "t": [
+        {
+         "x": "先生は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "日本に",
          "r": "white"
         },
         {
-         "x": "向かって",
+         "x": "住んで",
          "r": "wengine"
         },
         {
@@ -365,85 +343,21 @@
          "r": "engine"
         }
        ],
-       "n": [],
-       "z": "Dad"
-      },
-      {
-       "q": "車は古い。",
-       "a": "The car is old.",
-       "t": [
-        {
-         "x": "車は",
-         "r": null,
-         "f": 1
-        },
-        {
-         "x": "古い",
-         "r": "engine"
-        }
-       ],
-       "n": [],
-       "z": "the car"
-      },
-      {
-       "q": "そして、高くない。",
-       "a": "And it isn't expensive.",
-       "t": [
-        {
-         "x": "そして",
-         "r": "skip"
-        },
-        {
-         "x": "高く",
-         "r": "wengine"
-        },
-        {
-         "x": "ない",
-         "r": "engine"
-        }
-       ],
        "n": [
-        "高く could be the engine 高い, so it's a white engine hooked onto ない, the real engine"
+        "住んで + いる (L4)"
        ],
-       "z": "the car"
+       "z": "the teacher"
       },
       {
-       "q": "父は車が大好きだ。",
-       "a": "Dad loves the car.",
+       "q": "先生が住んでいる町は古い。",
+       "a": "The town the teacher lives in is old.",
        "t": [
         {
-         "x": "父は",
-         "r": null,
-         "f": 1
-        },
-        {
-         "x": "車が",
-         "r": "carriage"
-        },
-        {
-         "x": "大好きだ",
-         "r": "engine"
-        }
-       ],
-       "n": [
-        "父は is only a flag: the carriage is 車が, the thing that's loved"
-       ]
-      }
-     ]
-    },
-    {
-     "title": "Scene 4 · Sticky-note trains (Lesson 6)",
-     "cards": [
-      {
-       "q": "私が住んでいる町は広い。",
-       "a": "The town I live in is big.",
-       "t": [
-        {
-         "x": "私が住んでいる",
+         "x": "先生が住んでいる",
          "r": "wengine",
          "k": [
           {
-           "x": "私が",
+           "x": "先生が",
            "r": "carriage"
           },
           {
@@ -462,190 +376,94 @@
          "f": 1
         },
         {
-         "x": "広い",
+         "x": "古い",
          "r": "engine"
         }
        ],
        "n": [
-        "The whole clause 私が住んでいる is one sticky note on 町, with its own little train inside"
+        "A whole clause describes 町 (L6): a sticky note with its own train"
        ],
        "z": "the town"
       },
       {
-       "q": "母が作る肉は高い。",
-       "a": "The meat Mom makes is expensive.",
+       "q": "町は大きくない。",
+       "a": "The town isn't big.",
        "t": [
         {
-         "x": "母が作る",
-         "r": "wengine",
-         "k": [
-          {
-           "x": "母が",
-           "r": "carriage"
-          },
-          {
-           "x": "作る",
-           "r": "engine"
-          }
-         ]
-        },
-        {
-         "x": "肉は",
+         "x": "町は",
          "r": null,
          "f": 1
         },
         {
-         "x": "高い",
-         "r": "engine"
-        }
-       ],
-       "n": [
-        "母が作る describes 肉: a mini train on a sticky note"
-       ],
-       "z": "the meat Mom makes"
-      },
-      {
-       "q": "外に立っている女の子は私の友達だ。",
-       "a": "The girl standing outside is my friend.",
-       "t": [
-        {
-         "x": "外に立っている",
-         "r": "wengine",
-         "k": [
-          {
-           "x": "外に",
-           "r": "white"
-          },
-          {
-           "x": "立って",
-           "r": "wengine"
-          },
-          {
-           "x": "いる",
-           "r": "engine"
-          }
-         ]
-        },
-        {
-         "x": "女の子は",
-         "r": null,
-         "f": 1
-        },
-        {
-         "x": "私の",
+         "x": "大きく",
          "r": "wengine"
         },
         {
-         "x": "友達だ",
+         "x": "ない",
          "r": "engine"
         }
        ],
        "n": [
-        "Two sticky notes: the clause on 女の子, and 私の on 友達"
+        "い → く + ない (L7)"
        ],
-       "z": "the girl"
+       "z": "the town"
       },
       {
-       "q": "走っている犬は弟の犬だ。",
-       "a": "The running dog is my younger brother's dog.",
+       "q": "町に山がある。",
+       "a": "There's a mountain in the town.",
        "t": [
         {
-         "x": "走っている",
-         "r": "wengine",
-         "k": [
-          {
-           "x": "走って",
-           "r": "wengine"
-          },
-          {
-           "x": "いる",
-           "r": "engine"
-          }
-         ]
+         "x": "町に",
+         "r": "white"
         },
         {
-         "x": "犬は",
-         "r": null,
-         "f": 1
+         "x": "山が",
+         "r": "carriage"
         },
         {
-         "x": "弟の",
+         "x": "ある",
+         "r": "engine"
+        }
+       ],
+       "n": []
+      },
+      {
+       "q": "高くて白い山だ。",
+       "a": "It's a tall, white mountain.",
+       "t": [
+        {
+         "x": "高くて",
          "r": "wengine"
         },
         {
-         "x": "犬だ",
+         "x": "白い",
+         "r": "wengine"
+        },
+        {
+         "x": "山だ",
          "r": "engine"
         }
        ],
        "n": [
-        "走っている has no carriage of its own: the dog is the one running"
+        "くて: the い-adjective's て-form (L7) links it to the next describer"
        ],
-       "z": "the running dog"
-      },
-      {
-       "q": "先生が見ている山は高い。",
-       "a": "The mountain the teacher is looking at is tall.",
-       "t": [
-        {
-         "x": "先生が見ている",
-         "r": "wengine",
-         "k": [
-          {
-           "x": "先生が",
-           "r": "carriage"
-          },
-          {
-           "x": "見て",
-           "r": "wengine"
-          },
-          {
-           "x": "いる",
-           "r": "engine"
-          }
-         ]
-        },
-        {
-         "x": "山は",
-         "r": null,
-         "f": 1
-        },
-        {
-         "x": "高い",
-         "r": "engine"
-        }
-       ],
-       "n": [],
        "z": "the mountain"
       },
       {
-       "q": "姉は兄が持っている本を見ている。",
-       "a": "My older sister is looking at the book my older brother is holding.",
+       "q": "先生は毎日山を見ている。",
+       "a": "The teacher looks at the mountain every day.",
        "t": [
         {
-         "x": "姉は",
+         "x": "先生は",
          "r": null,
          "f": 1
         },
         {
-         "x": "兄が持っている",
-         "r": "wengine",
-         "k": [
-          {
-           "x": "兄が",
-           "r": "carriage"
-          },
-          {
-           "x": "持って",
-           "r": "wengine"
-          },
-          {
-           "x": "いる",
-           "r": "engine"
-          }
-         ]
+         "x": "毎日",
+         "r": "time"
         },
         {
-         "x": "本を",
+         "x": "山を",
          "r": "white"
         },
         {
@@ -657,10 +475,170 @@
          "r": "engine"
         }
        ],
-       "n": [
-        "A sticky note rides on the を car, and 見て hooks onto いる"
+       "n": [],
+       "z": "the teacher"
+      }
+     ]
+    },
+    {
+     "title": "Scene 4 · Yesterday with a friend",
+     "cards": [
+      {
+       "q": "昨日、私は友達に会った。",
+       "a": "Yesterday I met a friend.",
+       "t": [
+        {
+         "x": "昨日",
+         "r": "time"
+        },
+        {
+         "x": "私は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "友達に",
+         "r": "white"
+        },
+        {
+         "x": "会った",
+         "r": "engine"
+        }
        ],
-       "z": "my older sister"
+       "n": [
+        "Relative time words like 昨日 take no に (L4)"
+       ],
+       "z": "I"
+      },
+      {
+       "q": "友達は肉を食べていた。",
+       "a": "My friend was eating meat.",
+       "t": [
+        {
+         "x": "友達は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "肉を",
+         "r": "white"
+        },
+        {
+         "x": "食べて",
+         "r": "wengine"
+        },
+        {
+         "x": "いた",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "ていた: past continuous (L7)"
+       ],
+       "z": "my friend"
+      },
+      {
+       "q": "私は食べていなかった。",
+       "a": "I wasn't eating.",
+       "t": [
+        {
+         "x": "私は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "食べて",
+         "r": "wengine"
+        },
+        {
+         "x": "いなかった",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "ていなかった: negative past continuous (L7)"
+       ],
+       "z": "I"
+      },
+      {
+       "q": "肉が嫌いだ。",
+       "a": "(I) don't like meat.",
+       "t": [
+        {
+         "x": "肉が",
+         "r": "carriage"
+        },
+        {
+         "x": "嫌いだ",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "The carriage is the thing disliked"
+       ]
+      },
+      {
+       "q": "友達は面白い人だ。",
+       "a": "My friend is a fun person.",
+       "t": [
+        {
+         "x": "友達は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "面白い",
+         "r": "wengine"
+        },
+        {
+         "x": "人だ",
+         "r": "engine"
+        }
+       ],
+       "n": [],
+       "z": "my friend"
+      },
+      {
+       "q": "今夜、月が明るい。",
+       "a": "Tonight the moon is bright.",
+       "t": [
+        {
+         "x": "今夜",
+         "r": "time"
+        },
+        {
+         "x": "月が",
+         "r": "carriage"
+        },
+        {
+         "x": "明るい",
+         "r": "engine"
+        }
+       ],
+       "n": []
+      },
+      {
+       "q": "私は家に帰った。",
+       "a": "I went home.",
+       "t": [
+        {
+         "x": "私は",
+         "r": null,
+         "f": 1
+        },
+        {
+         "x": "家に",
+         "r": "white"
+        },
+        {
+         "x": "帰った",
+         "r": "engine"
+        }
+       ],
+       "n": [
+        "帰る is 五段: 帰った (L5)"
+       ],
+       "z": "I"
       }
      ]
     }
