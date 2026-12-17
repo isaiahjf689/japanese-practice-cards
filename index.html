@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#20263f">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Practice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Practice cards</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Inter:wght@400;600;700&display=swap">
 <style>
@@ -16,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:720px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom))}
 .jp,.s{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif}
 button{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -391,5 +399,53 @@ fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).
 }
 </script>
 </div>
+<style>
+.upd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;background:#1b1a19;color:#ece9e3;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:500 15px/1.3 system-ui,-apple-system,sans-serif;width:max-content;max-width:calc(100vw - 24px)}
+.upd button{font:700 14px system-ui,-apple-system,sans-serif;border:0;border-radius:10px;min-height:40px;cursor:pointer}
+.upd .upd-r{background:#d93a1f;color:#fff;padding:0 14px}
+.upd .upd-x{background:transparent;color:#a29d94;font-size:20px;padding:0 10px}
+@media (prefers-reduced-motion:no-preference){.upd{animation:updin .25s ease-out}@keyframes updin{from{opacity:0;transform:translate(-50%,12px)}}}
+</style>
+<script>
+// Keeps the app current and says when a newer deploy is live (same approach as JP Tools).
+// Detection compares this page's build id with version.json on the server, instead of waiting for
+// service-worker events: on iOS those can fire before the page is listening and get missed.
+{
+  const APP_VERSION = '__APP_VERSION__';
+  const DEV = APP_VERSION.startsWith('__'); // not stamped = running locally
+  const CHECK_EVERY_MS = 60000;
+  let reg = null, shown = false;
+  if ('serviceWorker' in navigator && !DEV) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; }).catch(() => {});
+  }
+  const newerBuildLive = async () => {
+    try {
+      const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) return false;
+      const { version } = await r.json();
+      return !!version && version !== APP_VERSION;
+    } catch { return false; } // offline: nothing to say
+  };
+  const banner = () => {
+    if (shown) return; shown = true;
+    const d = document.createElement('div');
+    d.className = 'upd'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>App updated to the latest version.</span><button type="button" class="upd-r">Reload</button><button type="button" class="upd-x" aria-label="Dismiss">×</button>';
+    d.querySelector('.upd-r').onclick = () => location.reload();
+    d.querySelector('.upd-x').onclick = () => d.remove();
+    document.body.appendChild(d);
+  };
+  const check = async () => {
+    if (DEV || shown || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+    reg?.update().catch(() => {}); // keep the offline copy fresh too
+    if (await newerBuildLive()) banner();
+  };
+  check();
+  setInterval(check, CHECK_EVERY_MS);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+  window.addEventListener('online', check);
+}
+</script>
 </body>
 </html>
