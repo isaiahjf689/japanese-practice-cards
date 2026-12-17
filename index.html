@@ -159,6 +159,7 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fpost{display:flex;flex-direction:column;align-items:flex-start;animation:roll .45s cubic-bezier(.2,.9,.3,1.2) both}
 .fpost .pole{position:relative;width:3px;height:40px;background:#d7dbe6;border-radius:2px}
 .fpost .pole::after{content:"は";position:absolute;left:3px;top:0;width:34px;height:22px;background:var(--flag);color:#fff;font:700 12px/22px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
+.ftag{display:block;margin-top:3px;font:700 9px/1.3 Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#ffb3ab}
 .flbl{color:#fff;font:700 15px/1.2 "Zen Kaku Gothic New",sans-serif;margin-top:4px;padding:2px 8px;border-radius:8px;background:#ffffff1a}
 .fpost.ok .flbl{outline:3px solid #22a06b}.fpost.bad .flbl{outline:3px solid var(--flag)}
 .who[hidden]{display:none} 
@@ -360,18 +361,22 @@ function engineKind(t) {
 }
 const EK = { verb: ['does', '▶'], da: ['A = B', '='], adj: ['is (い-adj)', '◆'] };
 
-function carHtml(text, r, f, mark, who, extra = '') {
+// What job each car does, from its particle (Dolly's logical particles).
+const PROLE = [['から', 'starting point'], ['まで', 'up to / until'], ['を', 'thing acted on'], ['に', 'target / where it is'], ['へ', 'direction'], ['で', 'where it happens / by means of'], ['と', 'together with']];
+const carRole = (t) => (PROLE.find(([p]) => t.endsWith(p)) || [, ''])[1];
+const subjRole = (ek) => !ek ? 'subject' : ek.k === 'verb' ? 'the doer' : ek.k === 'da' ? 'the A in A = B' : 'the thing described';
+function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   const m = (mark ? ' ' + mark : '') + extra;
-  if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage</span></div><div class="wheels"><i></i><i></i></div></div>`;
+  if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage · ${subj}</span></div><div class="wheels"><i></i><i></i></div></div>`;
   const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
   const ek = r === 'engine' ? engineKind(shown) : null;
-  const tag = hook ? 'White engine · hook' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : ROLES[r];
+  const tag = hook ? 'White engine · hook: how / and then' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? `Carriage · ${subj}` : r === 'white' ? `White car${carRole(shown) ? ' · ' + carRole(shown) : ''}` : ROLES[r];
   const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
   const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
   return `<div class="car k-${r}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
-const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span></div>`;
+const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
 
 // Turn a flat list of pieces into Dolly's picture: flags above, cars on the rails,
 // describers as sticky notes pinned to the noun after them (with a mini train inside when the note is a whole clause).
@@ -379,6 +384,10 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const txt = (g) => chars.slice(g.s, g.e + 1).join('');
   const top = segs.filter((g) => !segs.some((p) => p.r === 'wengine' && within(g, p))).sort((x, y) => x.s - y.s);
   const isNote = (g) => g.r === 'wengine' && !isHook(shownText(txt(g), g.f));
+  const eng = top.find((g) => g.r === 'engine');
+  const hooked = top.some((g) => g.r === 'wengine' && isHook(shownText(txt(g), g.f)));
+  const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'the one that exists'
+    : subjRole(eng ? engineKind(shownText(txt(eng), eng.f)) : null);
   const notesFor = new Map(), loose = [];
   top.forEach((g, i) => {
     if (!isNote(g)) return;
@@ -394,12 +403,12 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   // Default order (Dolly's train, front = right): carriage, then white cars, then hooked white engines, then the engine.
   const units = [], flags = [];
   const rank = (g) => g.r === 'carriage' ? 1 : g.r === 'white' ? 2 : g.r === 'wengine' ? (isHook(shownText(txt(g), g.f)) ? 3 : 2) : g.r === 'engine' ? 4 : 2;
-  if (inv && inv.on) units.push({ id: 'inv', rank: 0, s: -1, html: carHtml('', 'inv', false, inv.mark, inv.who) });
+  if (inv && inv.on) units.push({ id: 'inv', rank: 0, s: -1, html: carHtml('', 'inv', false, inv.mark, inv.who, '', subj) });
   top.forEach((g) => {
     if (isNote(g) && !loose.includes(g)) return;
     const n = notes(g);
     if (g.f) flags.push(`<div class="unit">${!g.r ? n : ''}${flagHtml(txt(g), g.mark)}</div>`);
-    if (g.r) units.push({ id: g.s + '-' + g.e, rank: rank(g), s: g.s, html: n + carHtml(txt(g), g.r, g.f, g.mark) });
+    if (g.r) units.push({ id: g.s + '-' + g.e, rank: rank(g), s: g.s, html: n + carHtml(txt(g), g.r, g.f, g.mark, '', '', subj) });
   });
   units.sort((a, b) => a.rank - b.rank || a.s - b.s);
   let seq = units;
