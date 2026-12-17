@@ -519,9 +519,10 @@ function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
 
 // Dolly's three kinds of sentence, decided by the engine (Lesson 1).
-function coreType(t, hooked) {
+function coreType(t, hooked, denies) {
   if (!t) return null;
   const ek = engineKind(t), past = ek.past ? ' · past' : '';
+  if (ek.exist && denies) return { t: 'noun', h: 'Noun sentence', s: 'carriage ≠ B (= B doesn’t exist)' + past };
   if (ek.exist) return { t: 'adj', h: 'Adjective sentence', s: 'the carriage doesn’t exist' + past };
   if (ek.k === 'adj') return { t: 'adj', h: 'Adjective sentence', s: (ek.neg ? 'describes the carriage · not' : 'describes the carriage') + past };
   if (ek.k === 'da') return { t: 'noun', h: 'Noun sentence', s: (ek.neg ? 'carriage ≠ B' : 'carriage = B') + past };
@@ -560,7 +561,9 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const hooked = top.some((g) => g.r === 'wengine' && isHook(shownText(txt(g), g.f)));
   const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'exists'
     : subjRole(eng ? engineKind(shownText(txt(eng), eng.f)) : null);
-  const core = mini ? null : coreType(eng ? shownText(txt(eng), eng.f) : null, hooked);
+  // ペンでは + ない split into a flag and a bare ない engine is still "this ≠ pen", not non-existence.
+  const denies = top.some((g) => g !== eng && /(では|じゃ|で)$/.test(txt(g)) && g.s < (eng ? eng.s : 0));
+  const core = mini ? null : coreType(eng ? shownText(txt(eng), eng.f) : null, hooked, denies);
   const notesFor = new Map(), loose = [];
   top.forEach((g, i) => {
     if (!isNote(g)) return;
