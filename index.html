@@ -235,6 +235,12 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tview.live .tv-fit .track>.unit.dragging{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 10px 14px #000a)}
 .tview.live .tv-fit .track>.unit.dragging::before{display:none}
 .tv-fit .rail{margin:0;background:transparent;overflow:visible}
+
+.mybox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 6px}
+.mylbl{display:block;font-weight:700;margin-bottom:6px}
+.mybox textarea{width:100%;font:18px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.mybox .row{display:flex;gap:10px;align-items:center;margin-top:8px}.mybox .msg{font-size:14px;color:var(--mute)}
+.add textarea{font-size:16px}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -264,7 +270,13 @@ const app = document.getElementById('app');
 let shipped = [];
 
 const valid = (s) => s && typeof s.id === 'string' && /^[A-Za-z0-9-]+$/.test(s.id) && typeof s.title === 'string' && Array.isArray(s.sections);
-const allSets = () => [...readLocal().filter(valid).map((s) => ({ ...s, mine: true })), ...shipped];
+const MINE = 'train-mine', TSTATE = 'train-state';
+const readMine = () => { try { const v = JSON.parse(localStorage.getItem(MINE) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeMine = (v) => { try { localStorage.setItem(MINE, JSON.stringify(v)); } catch {} };
+const ownSet = () => ({ id: 'my-trains', title: 'Build your own train', icon: '✍', mode: 'train', custom: true,
+  sub: 'Type or paste any Japanese sentence and take it apart · saved on this device',
+  sections: [{ title: 'My sentences', cards: readMine() }] });
+const allSets = () => [ownSet(), ...readLocal().filter(valid).map((s) => ({ ...s, mine: true })), ...shipped];
 const count = (s) => s.sections.reduce((n, x) => n + (x.cards || []).length, 0);
 
 // Colour the set's marked characters (particles etc.) in already-escaped text.
@@ -332,12 +344,26 @@ function deck(s) {
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
   ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last): ▶ verb · = だ · ◆ い-adjective · dashed ghost = ない · PAST plate = た/かった/だった</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span><span>⏰ Time (今日, 明日, 毎日…): rides at the very back, since Dolly puts time first in the sentence</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Label time words (今日, 明日, 毎日) ⏰ Time; leave adverbs like いつも or そろそろ unlabelled.</p>' : ''}
+  ${s.custom ? `<div class="mybox"><label for="mysent" class="mylbl">Your sentence</label><textarea id="mysent" rows="3" placeholder="例: 私は毎日学校に歩いて行く。&#10;Paste a paragraph to add one card per sentence."></textarea><div class="row"><button class="btn" id="mybuild">Build the train</button><span class="msg" id="mymsg"></span></div></div>` : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
-    ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
+    ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, c.id ? 'mine-' + c.id : s.id + ':' + si + ':' + i, mk, si) : card(c, i, si)).join('')}${s.custom && !(x.cards || []).length ? '<p class="how">No sentences yet. Add one above.</p>' : ''}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
   if (s.mine) document.getElementById('del').onclick = () => { writeLocal(readLocal().filter((x) => x.id !== s.id)); location.hash = ''; };
-  if (s.mode === 'train') app.querySelectorAll('.tcard').forEach((li) => { const [, si, i] = li.dataset.k.split(':'); li._c = s.sections[+si].cards[+i]; renderT(li); });
-  window.scrollTo(0, 0);
+  if (s.mode === 'train') app.querySelectorAll('.tcard').forEach((li) => { li._c = s.sections[+li.dataset.si].cards[+li.dataset.ci]; renderT(li); });
+  if (s.custom) {
+    const add = () => {
+      const raw = document.getElementById('mysent').value.trim(), msg = document.getElementById('mymsg');
+      if (!raw) { msg.textContent = 'Type a sentence first.'; return; }
+      // one card per sentence: split on line breaks and after 。！？
+      const parts = raw.split(/\n+/).flatMap((l) => l.match(/[^。！？!?]+[。！？!?]?/g) || []).map((x) => x.trim()).filter(Boolean);
+      const list = readMine();
+      parts.forEach((q) => list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q }));
+      writeMine(list); deck(ownSet());
+      const cards = app.querySelectorAll('.tcard'); cards[cards.length - parts.length]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.getElementById('mybuild').onclick = add;
+  }
+  if (!s.custom) window.scrollTo(0, 0);
 }
 
 const tally = (sec) => {
@@ -368,7 +394,12 @@ app.addEventListener('click', (e) => {
 const ROLES = { carriage: 'Carriage', white: 'White car', wengine: 'White engine', engine: 'Engine', time: 'Time' };
 const PUNCT = /[。、！？「」・\s]/;
 const tstate = new Map(); // key -> {segs:[{s,e,r,f}], picked:Set<index>, inv:{on,who}}
-const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], picked: new Set(), inv: { on: false, who: '' } }); return tstate.get(k); };
+const readStates = () => { try { return JSON.parse(localStorage.getItem(TSTATE) || '{}') || {}; } catch { return {}; } };
+const saveState = (k, st) => { try { const all = readStates(); if (st) all[k] = { segs: st.segs.map(({ s, e, r, f }) => ({ s, e, r, f })), inv: { on: st.inv.on, who: st.inv.who }, order: st.order || null }; else delete all[k]; localStorage.setItem(TSTATE, JSON.stringify(all)); } catch {} };
+const tget = (k) => {
+  if (!tstate.has(k)) { const sv = readStates()[k]; tstate.set(k, { segs: sv?.segs || [], picked: new Set(), inv: sv?.inv || { on: false, who: '' }, order: sv?.order || null }); }
+  return tstate.get(k);
+};
 const span = (st) => st.picked.size ? [Math.min(...st.picked), Math.max(...st.picked)] : null;
 const inner = (st, i) => st.segs.filter((g) => i >= g.s && i <= g.e).sort((x, y) => (x.e - x.s) - (y.e - y.s))[0];
 const within = (x, p) => x !== p && x.s >= p.s && x.e <= p.e;
@@ -494,6 +525,8 @@ function renderT(li) {
   li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
   li.querySelector('.who').hidden = !st.inv.on;
   li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv, false, st.order);
+  saveState(li.dataset.k, st);
+  const wi = li.querySelector('[data-who]'); if (wi && document.activeElement !== wi) wi.value = st.inv.who || '';
   li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Drag cars along the rails to rearrange them. Label a whole clause as a white engine, then label the pieces inside it.';
 }
 
@@ -525,15 +558,15 @@ function checkT(li) {
   renderT(li);
 }
 
-function tcardHtml(c, i, k, mk) {
-  const key = keySegs(c).filter((x) => x.r !== 'skip');
-  return `<li class="tcard" data-k="${k}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
+function tcardHtml(c, i, k, mk, si = 0) {
+  const key = keySegs(c).filter((x) => x.r !== 'skip'), own = !c.t;
+  return `<li class="tcard${own ? ' own' : ''}" data-k="${k}" data-si="${si}" data-ci="${i}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
   ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
   <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-time" data-r="time">⏰ Time</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
   <p class="picked"></p>
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>
-  <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><button class="btn" data-view="me">⛶ View train</button><span class="score"></span></div>
+  <div class="trow">${own ? '' : '<button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button>'}<button class="btn" data-reset>Reset</button>${own ? '<button class="btn" data-del>Delete</button>' : ''}<button class="btn" data-view="me">⛶ View train</button><span class="score"></span></div>
   <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train <button class="btn mini-btn" data-view="key">⛶ View</button></h4><div class="keytrain">${trainHtml([...c.q], key, c.z ? { on: true, who: c.z } : null)}</div></div></li>`;
 }
 
@@ -551,7 +584,8 @@ app.addEventListener('click', (e) => {
   if (v) { if (v.dataset.view === 'key') openView(li._c.q, li.querySelector('.keytrain .rail'), 'Dolly’s train'); else openView(li._c.q, null, 'Your train · drag cars to rearrange', li); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
-  if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
+  if (e.target.closest('[data-del]')) { writeMine(readMine().filter((m) => 'mine-' + m.id !== li.dataset.k)); tstate.delete(li.dataset.k); saveState(li.dataset.k, null); deck(ownSet()); return; }
+  if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); saveState(li.dataset.k, null); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
 // Full-screen view of a train, scaled to fit (turn the phone sideways for long ones).
 function openView(sentence, rail, title, live) {
@@ -615,7 +649,7 @@ document.addEventListener('pointercancel', endDrag);
 
 app.addEventListener('input', (e) => {
   const inp = e.target.closest('[data-who]'); if (!inp) return;
-  const li = inp.closest('.tcard'), st = tget(li.dataset.k); st.inv.who = inp.value;
+  const li = inp.closest('.tcard'), st = tget(li.dataset.k); st.inv.who = inp.value; saveState(li.dataset.k, st);
   const lbl = li.querySelector('.build .k-inv .lbl'); if (lbl) lbl.textContent = inp.value || '?';
 });
 
