@@ -24,7 +24,7 @@ python3 -m http.server 8000
 Every push to `main` deploys through `.github/workflows/pages.yml`. In the repo: Settings → Pages → Source: **GitHub Actions** (one time).
 
 The workflow runs `scripts/stamp.mjs`, which stamps a build id into the page and `version.json` and fills `sw.js`
-with a content hash (same setup as JP Tools). Installed copies check `version.json` every minute and on focus,
+with a content hash (same setup as JP Tools). Before committing a change, run `node scripts/bump.mjs` (it writes a new `version.json`). Installed copies check `version.json` every minute and on focus,
 and show an **"App updated"** banner with a Reload button when a newer deploy is live. Works offline after the first visit.
 
 To install: open the site in Safari → Share → **Add to Home Screen** (Chrome/Android: Install app).

@@ -923,47 +923,47 @@ fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).
 // Detection compares this page's build id with version.json on the server, instead of waiting for
 // service-worker events: on iOS those can fire before the page is listening and get missed.
 {
-  const APP_VERSION = '__APP_VERSION__';
-  const DEV = APP_VERSION.startsWith('__'); // not stamped = running locally
+  // Works whether or not the deploy stamped a build id into this page: if it didn't (a plain branch deploy),
+  // the version.json the page first sees becomes its baseline.
+  const STAMP = '__APP_VERSION__';
+  const STAMPED = !STAMP.startsWith('__');
+  const DEV = /^(localhost|127\.|\[::1\])/.test(location.hostname) && !STAMPED;
   const CHECK_EVERY_MS = 30000;
-  let reg = null, shown = false;
+  let reg = null, shown = false, baseline = STAMPED ? STAMP : null;
   if ('serviceWorker' in navigator && !DEV) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; }).catch(() => {});
   }
-  const newerBuildLive = async () => {
+  const liveVersion = async () => {
     try {
       const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (!r.ok) return false;
-      const { version } = await r.json();
-      return !!version && version !== APP_VERSION;
-    } catch { return false; } // offline: nothing to say
+      if (!r.ok) return null;
+      return (await r.json()).version || null;
+    } catch { return null; } // offline: nothing to say
   };
-  const banner = () => {
-    if (shown) return; shown = true;
+  const toast = (html, ms) => {
     const d = document.createElement('div');
-    d.className = 'upd'; d.setAttribute('role', 'status');
-    d.innerHTML = '<span>App updated to the latest version.</span><button type="button" class="upd-r">Reload</button><button type="button" class="upd-x" aria-label="Dismiss">×</button>';
-    d.querySelector('.upd-r').onclick = () => location.reload();
+    d.className = 'upd'; d.setAttribute('role', 'status'); d.innerHTML = html;
     d.querySelector('.upd-x').onclick = () => d.remove();
-    document.body.appendChild(d);
+    const r = d.querySelector('.upd-r'); if (r) r.onclick = () => location.reload();
+    document.body.appendChild(d); if (ms) setTimeout(() => d.remove(), ms);
   };
   const check = async () => {
     if (DEV || shown || document.visibilityState !== 'visible' || navigator.onLine === false) return;
     reg?.update().catch(() => {}); // keep the offline copy fresh too
-    if (await newerBuildLive()) banner();
+    const v = await liveVersion(); if (!v) return;
+    if (!baseline) { baseline = v; return; }
+    if (v !== baseline) { shown = true; toast('<span>App updated to the latest version.</span><button type="button" class="upd-r">Reload</button><button type="button" class="upd-x" aria-label="Dismiss">×</button>'); }
   };
   // Opened fresh after a deploy? The page is already the new one (network first), so say so instead of asking to reload.
-  if (!DEV) {
-    let seen = null; try { seen = localStorage.getItem('app-version'); localStorage.setItem('app-version', APP_VERSION); } catch {}
-    if (seen && seen !== APP_VERSION) {
-      const d = document.createElement('div');
-      d.className = 'upd'; d.setAttribute('role', 'status');
-      d.innerHTML = '<span>Updated to the latest version.</span><button type="button" class="upd-x" aria-label="Dismiss">×</button>';
-      d.querySelector('.upd-x').onclick = () => d.remove();
-      document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+  const start = async () => {
+    if (DEV) return;
+    if (!baseline) baseline = await liveVersion();
+    if (baseline) {
+      let seen = null; try { seen = localStorage.getItem('app-version'); localStorage.setItem('app-version', baseline); } catch {}
+      if (seen && seen !== baseline) toast('<span>Updated to the latest version.</span><button type="button" class="upd-x" aria-label="Dismiss">×</button>', 6000);
     }
-  }
-  check();
+  };
+  start().then(check);
   setInterval(check, CHECK_EVERY_MS);
   document.addEventListener('visibilitychange', check);
   window.addEventListener('focus', check);

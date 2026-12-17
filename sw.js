@@ -1,7 +1,9 @@
 // VERSION and FILES are filled in at deploy time (scripts/stamp.mjs, run by the Pages workflow)
 // from a hash of the site's files, so every deploy is a new version and installed copies update on their own.
-const VERSION = '__VERSION__';
-const FILES = ['__FILES__'];
+const STAMPED_VERSION = '__VERSION__';
+const STAMPED_FILES = ['__FILES__'];
+const VERSION = STAMPED_VERSION.startsWith('__') ? 'practice-cards-branch' : STAMPED_VERSION;
+const FILES = STAMPED_FILES[0] === '__FILES__' ? ['./', 'index.html', 'sets.json', 'words.json', 'manifest.webmanifest'] : STAMPED_FILES;
 // Third-party hosts whose files are safe to cache (fonts). Everything else always goes straight to the network.
 const CACHE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
