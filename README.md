@@ -4,6 +4,12 @@ Take apart Japanese sentences with Cure Dolly's train model: carriages, white ca
 engines, は flags, invisible ∅が carriages and time cars. One page: build any sentence you type or paste (saved on the device),
 then practise with answer-checked sentences from `sets.json`. `index.html` is the whole app (no build step, no dependencies).
 
+## Transform tab
+
+`#transform` drills conjugations one card at a time (type the answer). The word list is the whole Kaishi 1.5k deck in `words.json`
+(verbs, nouns, い/な-adjectives); set how many Kaishi cards you know in Settings. Transformations follow Cure Dolly Lessons 1–7 and 7.5
+(sticky stems: い-stem ます/たい, あ-stem ない/せる/れる, え-stem potential, お-stem volitional).
+
 ## Run it locally
 
 ```sh

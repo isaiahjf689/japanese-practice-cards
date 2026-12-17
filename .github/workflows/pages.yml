@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/stamp.mjs
-      - run: mkdir _site && cp -r index.html sets.json sw.js version.json manifest.webmanifest icons .nojekyll _site/
+      - run: mkdir _site && cp -r index.html sets.json words.json sw.js version.json manifest.webmanifest icons .nojekyll _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

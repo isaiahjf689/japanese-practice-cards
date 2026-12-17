@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const BUILD_ID = (process.env.GITHUB_SHA || '').slice(0, 10) || Date.now().toString(36);
-const files = ['./', 'index.html', 'sets.json', 'manifest.webmanifest',
+const files = ['./', 'index.html', 'sets.json', 'words.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 // Hash file contents (not just names) so a sets.json change is a new version too.

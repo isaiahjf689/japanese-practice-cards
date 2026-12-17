@@ -50,6 +50,7 @@ h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .words dl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;margin:4px 0 10px;font-size:15px}
 .words dt{font:700 17px "Zen Kaku Gothic New",system-ui,sans-serif}.words .r{color:var(--mute)}
 </style>
+<nav class="tabs" aria-label="Sections"><a href="#" data-tab="trains">🚂 Trains</a><a href="#transform" data-tab="transform">✍ Transform</a></nav>
 <main id="app"><p class="lead">Loading…</p></main>
 
 <style>
@@ -241,6 +242,34 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .mybox textarea{width:100%;font:18px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .mybox .row{display:flex;gap:10px;align-items:center;margin-top:8px}.mybox .msg{font-size:14px;color:var(--mute)}
 .add textarea{font-size:16px}
+
+.tabs{display:flex;gap:6px;margin:0 0 16px;position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0}
+.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-weight:700;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.tabs a.on{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.tset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 12px;margin-bottom:14px}
+.tset summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center}
+.tset h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+.chks{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;background:var(--bg)}
+.chk small{color:var(--mute)}
+.chk input{accent-color:#c2456b}
+.known{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:6px}
+.known input{width:90px;font-size:16px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tcardx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center}
+.tgrp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tw{font-size:44px;font-weight:700;line-height:1.2;margin-top:6px}
+.tr{font-size:17px;color:var(--mute);min-height:1.2em}
+.tm{font-size:14px;color:var(--mute);margin-top:2px}
+.tf{display:inline-block;margin:14px 0 10px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,#2b1f4a,#6b2d5c);color:#fff;font-weight:700}
+.tf small{opacity:.7;font-weight:600}
+.tin{width:100%;font-size:22px;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.tin:focus{outline:none;border-color:#c2456b}
+.tcardx .trow{justify-content:center}
+.tres{margin-top:12px;text-align:left}
+.tres .good{color:#22a06b;font-weight:700}.tres .bad{color:var(--flag);font-weight:700}
+.tres b{font-size:22px}.tres .alt{color:var(--mute);font-weight:500}
+.tres .why{margin:6px 0;font-size:15px;line-height:1.5;color:var(--ink)}
+.tstats{text-align:center;color:var(--mute);font-weight:600;margin-top:10px}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -659,8 +688,188 @@ app.addEventListener('input', (e) => {
   const lbl = li.querySelector('.build .k-inv .lbl'); if (lbl) lbl.textContent = inp.value || '?';
 });
 
+
+// ---------- Transform drills (one card at a time, type the answer) ----------
+const KNOWN = 'kaishi-known', TPREF = 'transform-prefs';
+let WORDS = null;
+const A_ = { う: 'わ', く: 'か', ぐ: 'が', す: 'さ', つ: 'た', ぬ: 'な', ぶ: 'ば', む: 'ま', る: 'ら' };
+const I_ = { う: 'い', く: 'き', ぐ: 'ぎ', す: 'し', つ: 'ち', ぬ: 'に', ぶ: 'び', む: 'み', る: 'り' };
+const E_ = { う: 'え', く: 'け', ぐ: 'げ', す: 'せ', つ: 'て', ぬ: 'ね', ぶ: 'べ', む: 'め', る: 'れ' };
+const O_ = { う: 'お', く: 'こ', ぐ: 'ご', す: 'そ', つ: 'と', ぬ: 'の', ぶ: 'ぼ', む: 'も', る: 'ろ' };
+const TE_ = { う: 'って', つ: 'って', る: 'って', ぬ: 'んで', ぶ: 'んで', む: 'んで', く: 'いて', ぐ: 'いで', す: 'して' };
+const IE = 'いきしちにひみりぎじびぴえけせてねへめれげぜべぺ';
+const GODAN_RU = new Set(['帰る', '走る', '知る', '入る', '切る', '要る', '限る', '減る', '喋る', '滑る', '蹴る', '握る', '参る', '散る', '焦る', '覆る', '茂る', '湿る', '遮る', '照る', '練る', '混じる', '陥る', '交じる', '弄る', '捻る', '罵る', '翻る', '千切る', '煎る', '侮る', '嘲る', '甦る', '蘇る', 'しゃべる', 'はいる', 'かえる']);
+function vtype(w, r) {
+  if (w === 'する' || r === 'する') return 'suru';
+  if (w === '来る' || r === 'くる') return 'kuru';
+  if (r.endsWith('る') && IE.includes(r[r.length - 2]) && !GODAN_RU.has(w)) return 'ichidan';
+  return 'godan';
+}
+// build one form from a written base (kanji or kana) — base must end in the same kana as the reading
+function vform(base, type, f) {
+  const st = base.slice(0, -1), e = base.slice(-1);
+  if (type === 'suru') {
+    const p = base.slice(0, -2); // e.g. '' for する
+    return { te: p + 'して', ta: p + 'した', nai: p + 'しない', nakatta: p + 'しなかった', masu: p + 'します', masen: p + 'しません', tai: p + 'したい', pot: p + 'できる', caus: p + 'させる', recv: p + 'される', vol: p + 'しよう' }[f];
+  }
+  if (type === 'kuru') {
+    const p = base.slice(0, -2); const k = base.endsWith('来る') ? '来' : '';
+    const c = (kana, kanji) => p + (k ? kanji : kana);
+    return { te: c('きて', '来て'), ta: c('きた', '来た'), nai: c('こない', '来ない'), nakatta: c('こなかった', '来なかった'), masu: c('きます', '来ます'), masen: c('きません', '来ません'), tai: c('きたい', '来たい'), pot: c('こられる', '来られる'), caus: c('こさせる', '来させる'), recv: c('こられる', '来られる'), vol: c('こよう', '来よう') }[f];
+  }
+  if (type === 'ichidan') return { te: st + 'て', ta: st + 'た', nai: st + 'ない', nakatta: st + 'なかった', masu: st + 'ます', masen: st + 'ません', tai: st + 'たい', pot: st + 'られる', caus: st + 'させる', recv: st + 'られる', vol: st + 'よう' }[f];
+  const iku = /(行く|いく)$/.test(base);
+  const te = iku ? st + 'って' : st + TE_[e], ta = te.slice(0, -1) + (te.endsWith('で') ? 'だ' : 'た');
+  const isAru = base === 'ある';
+  return { te, ta, nai: isAru ? 'ない' : st + A_[e] + 'ない', nakatta: isAru ? 'なかった' : st + A_[e] + 'なかった', masu: st + I_[e] + 'ます', masen: st + I_[e] + 'ません', tai: st + I_[e] + 'たい', pot: st + E_[e] + 'る', caus: st + A_[e] + 'せる', recv: st + A_[e] + 'れる', vol: st + O_[e] + 'う' }[f];
+}
+const vbuild = (w, r, f) => {
+  const t = vtype(w, r);
+  const core = { teiru: 'te', teita: 'te', teinai: 'te', teinakatta: 'te' }[f];
+  const tail = { teiru: 'いる', teita: 'いた', teinai: 'いない', teinakatta: 'いなかった' }[f];
+  const one = (b) => core ? vform(b, t, core) + tail : vform(b, t, f);
+  return [one(w), one(r)];
+};
+window.__vbuild = vbuild; // handy for testing
+const STICKY = 'Dolly’s sticky stem: “a stem to which we stick something else.”';
+const vrule = (w, r) => {
+  const t = vtype(w, r), e = r.slice(-1);
+  if (t === 'suru') return 'する is one of Dolly’s two irregular verbs.';
+  if (t === 'kuru') return '来る is one of Dolly’s two irregular verbs.';
+  if (t === 'ichidan') return `${w} is a る-verb (ichidan): cut off the る to get every sticky stem (${w.slice(0, -1)}).`;
+  return `${w} is 五段: its last kana ${e} moves along the ${e}-column: あ ${A_[e]} · い ${I_[e]} · え ${E_[e]} · お ${O_[e]}${e === 'う' ? ' (う-verbs use わ, never あ)' : ''}.${GODAN_RU.has(w) ? ' Trap: it looks like a る-verb but it’s 五段.' : ''}`;
+};
+const VF = [
+  ['te', 'て-form', 'L5', 'The て-form: る-verbs drop る + て. 五段 by last kana: う・つ・る → って, ぬ・ぶ・む → んで, く → いて, ぐ → いで, す → して. 行く → 行って. It has no tense of its own.'],
+  ['ta', 'past た', 'L4–5', 'The た-form follows exactly the same pattern as the て-form, with た/だ in place of て/で.'],
+  ['nai', 'negative ない', 'L7', 'Not doing isn’t an event, so it’s the adjective ない stuck onto the あ-stem. 五段: last kana → あ-row (う → わ). る-verbs: drop る. ある → just ない.'],
+  ['nakatta', 'negative past なかった', 'L7', 'ない is an い-adjective, so its past works like 高い → 高かった: ない → なかった.'],
+  ['teiru', 'ている', 'L4', 'いる is the engine: it exists. The て-form is a white engine telling us what it is doing.'],
+  ['teita', 'ていた', 'L7', 'The same white engine on the いる engine, with いる in the past: いた.'],
+  ['teinai', 'ていない', 'L7', 'The white engine on a negative いる engine: いない.'],
+  ['teinakatta', 'ていなかった', 'L7', 'Negative past of the いる engine: いなかった.'],
+  ['masu', 'polite ます', 'L7.5', 'ます sticks to the い-stem. 五段: last kana → い-row. る-verbs: drop る.'],
+  ['masen', 'polite negative ません', 'L7', 'ます is the one verb ending that doesn’t take ない: its negative is ません.'],
+  ['tai', 'want to たい', 'L7.5', 'たい sticks to the い-stem, like ます, and turns the verb into an い-adjective: want to.'],
+  ['pot', 'potential (can)', 'L7.5', 'Potential: 五段 → え-stem + る. る-verbs → + られる. する → できる.'],
+  ['caus', 'causative せる/させる', 'L7.5', 'Causative: 五段 → あ-stem + せる. る-verbs → + させる.'],
+  ['recv', 'receptive れる/られる', 'L7.5', 'Receptive (passive): 五段 → あ-stem + れる. る-verbs → + られる.'],
+  ['vol', 'volitional (let’s)', 'L7.5', 'Volitional: 五段 → お-stem + う. る-verbs → + よう.'],
+];
+const IF = [
+  ['kunai', 'negative くない', 'L7', 'い → く, then stick on ない. いい borrows よい: よくない.', (s) => s + 'くない'],
+  ['katta', 'past かった', 'L7', 'い → かった. いい → よかった.', (s) => s + 'かった'],
+  ['kunakatta', 'negative past くなかった', 'L7', 'Negative first (くない), then ない → なかった.', (s) => s + 'くなかった'],
+  ['kute', 'て-form くて', 'L7', 'い → くて: the い-adjective’s て-form, which links it to what comes next.', (s) => s + 'くて'],
+];
+const NF = [
+  ['da', 'is (だ)', 'L1', 'A = B: noun + だ is the engine.', (w) => [w + 'だ']],
+  ['dewanai', 'is not', 'L7', 'だ opens into で, は flags it, and ない says it doesn’t hold: ではない (じゃない is the squeezed form).', (w) => [w + 'ではない', w + 'じゃない']],
+  ['dewanakatta', 'was not', 'L7', 'ではない is an い-adjective ending, so its past is ではなかった (じゃなかった).', (w) => [w + 'ではなかった', w + 'じゃなかった']],
+  ['na', 'before a noun (な)', 'L6', 'Before a noun, a な-adjective’s だ becomes な: it’s a white engine describing that noun.', (w) => [w + 'な'], 'na'],
+];
+const GROUPS = [['verb', 'Verbs'], ['i-adj', 'い-adjectives'], ['na-adj', 'な-adjectives'], ['noun', 'Nouns']];
+const readPrefs = () => { try { return JSON.parse(localStorage.getItem(TPREF) || 'null'); } catch { return null; } };
+const prefs = Object.assign({ known: 409, groups: ['verb', 'i-adj'], forms: ['te', 'ta', 'nai', 'nakatta', 'kunai', 'katta'] }, readPrefs() || {});
+try { const k = +localStorage.getItem(KNOWN); if (k) prefs.known = k; } catch {}
+const savePrefs = () => { try { localStorage.setItem(TPREF, JSON.stringify(prefs)); localStorage.setItem(KNOWN, String(prefs.known)); } catch {} };
+const norm = (x) => String(x || '').replace(/[\s。、.,!！?？]/g, '');
+let tq = null, tscore = { right: 0, total: 0, streak: 0 };
+
+function makeCard() {
+  const pool = WORDS.filter((x) => x[3] <= prefs.known && prefs.groups.includes(x[4]));
+  const opts = [];
+  for (const g of new Set(pool.map((x) => x[4]))) {
+    if (g === 'verb') VF.filter((f) => prefs.forms.includes(f[0])).forEach((f) => opts.push([g, f]));
+    if (g === 'i-adj') IF.filter((f) => prefs.forms.includes(f[0])).forEach((f) => opts.push([g, f]));
+    if (g === 'na-adj' || g === 'noun') NF.filter((f) => prefs.forms.includes(f[0]) && (!f[5] || g === 'na-adj')).forEach((f) => opts.push([g, f]));
+  }
+  if (!opts.length || !pool.length) return null;
+  for (let tries = 0; tries < 50; tries++) {
+    const [g, f] = opts[Math.floor(Math.random() * opts.length)];
+    const ws = pool.filter((x) => x[4] === g); if (!ws.length) continue;
+    const [w, r, m] = ws[Math.floor(Math.random() * ws.length)];
+    let ans = [], why = f[3], rule = '';
+    if (g === 'verb') {
+      if (w === 'ある' && !['nai', 'nakatta', 'ta', 'te', 'masu', 'masen'].includes(f[0])) continue;
+      ans = vbuild(w, r, f[0]); rule = vrule(w, r);
+    } else if (g === 'i-adj') {
+      const st = (x) => (x === 'いい' || x === '良い') ? 'よ' : x.slice(0, -1);
+      ans = [f[4](st(w)), f[4](st(r))]; rule = w === 'いい' ? 'いい borrows よい’s stem: よ-.' : `Stem: ${w.slice(0, -1)}`;
+    } else { ans = [...f[4](w), ...f[4](r)]; }
+    return { w, r, m, g, f, ans: [...new Set(ans)], why, rule };
+  }
+  return null;
+}
+
+function transformPage() {
+  document.title = 'Transform · Train Builder';
+  if (!WORDS) {
+    app.innerHTML = '<p class="lead">Loading words…</p>';
+    fetch('words.json').then((r) => r.json()).then((d) => { WORDS = d; transformPage(); }).catch(() => { app.innerHTML = '<p class="lead">Couldn’t load the word list.</p>'; });
+    return;
+  }
+  const formRow = (list, grp) => list.map((f) => `<label class="chk"><input type="checkbox" data-form="${f[0]}" ${prefs.forms.includes(f[0]) ? 'checked' : ''}><span>${esc(f[1])} <small>${f[2]}</small></span></label>`).join('');
+  const count = WORDS.filter((x) => x[3] <= prefs.known && prefs.groups.includes(x[4])).length;
+  app.innerHTML = `<h1>Transform</h1><p class="lead">One word, one transformation. Type it, check it, read Dolly’s rule.</p>
+  <details class="tset" ${tq ? '' : 'open'}><summary>Settings · ${count} words · ${prefs.forms.length} transformations</summary>
+    <label class="known">Kaishi cards I know <input type="number" inputmode="numeric" min="1" max="1500" id="known" value="${prefs.known}"></label>
+    <h3>Groups</h3><div class="chks">${GROUPS.map(([g, l]) => `<label class="chk"><input type="checkbox" data-grp="${g}" ${prefs.groups.includes(g) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <h3>Verbs</h3><div class="chks">${formRow(VF)}</div>
+    <h3>い-adjectives</h3><div class="chks">${formRow(IF)}</div>
+    <h3>Nouns and な-adjectives</h3><div class="chks">${formRow(NF)}</div>
+    <p class="how">${esc(STICKY)} (Lesson 7.5)</p>
+  </details>
+  <div class="tq" id="tq"></div>
+  <p class="tstats" id="tstats"></p>`;
+  const box = document.getElementById('tq');
+  const next = () => { tq = makeCard(); drawCard(); };
+  const drawCard = () => {
+    document.getElementById('tstats').textContent = tscore.total ? `${tscore.right} / ${tscore.total} right · streak ${tscore.streak}` : '';
+    if (!tq) { box.innerHTML = '<p class="how">Nothing to practise with these settings: pick at least one group and a transformation that fits it.</p>'; return; }
+    box.innerHTML = `<div class="tcardx"><span class="tgrp">${esc(GROUPS.find((g) => g[0] === tq.g)[1])}</span>
+      <div class="tw jp">${esc(tq.w)}</div><div class="tr jp">${tq.r !== tq.w ? esc(tq.r) : ''}</div><div class="tm">${esc(tq.m)}</div>
+      <div class="tf">${esc(tq.f[1])} <small>${tq.f[2]}</small></div>
+      <input class="tin jp" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" placeholder="Type the answer">
+      <div class="trow"><button class="btn" id="tcheck">Check</button><button class="btn" id="tskip">Show answer</button></div>
+      <div class="tres" id="tres"></div></div>`;
+    const inp = document.getElementById('tin');
+    const reveal = (ok) => {
+      const res = document.getElementById('tres');
+      res.innerHTML = `<p class="${ok === true ? 'good' : ok === false ? 'bad' : ''}">${ok === true ? '✓ Right' : ok === false ? '✗ Not quite' : 'Answer'}: <b class="jp">${esc(tq.ans[0])}</b>${tq.ans.length > 1 ? ` <span class="alt jp">(${esc(tq.ans.slice(1).join(' · '))})</span>` : ''}</p>
+        <p class="why">${esc(tq.why)}</p>${tq.rule ? `<p class="why">${esc(tq.rule)}</p>` : ''}
+        <button class="btn" id="tnext">Next ›</button>`;
+      document.getElementById('tcheck').disabled = true; document.getElementById('tskip').disabled = true;
+      document.getElementById('tnext').onclick = next; document.getElementById('tnext').focus({ preventScroll: true });
+    };
+    const check = () => {
+      const v = norm(inp.value); if (!v) return;
+      const ok = tq.ans.some((a) => norm(a) === v);
+      tscore.total++; if (ok) { tscore.right++; tscore.streak++; } else tscore.streak = 0;
+      reveal(ok); document.getElementById('tstats').textContent = `${tscore.right} / ${tscore.total} right · streak ${tscore.streak}`;
+    };
+    document.getElementById('tcheck').onclick = check;
+    document.getElementById('tskip').onclick = () => { tscore.total++; tscore.streak = 0; reveal(null); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!document.getElementById('tcheck').disabled) check(); else next(); } });
+  };
+  app.querySelector('.tset').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'known') prefs.known = Math.max(1, Math.min(1500, +t.value || 1));
+    if (t.dataset.grp) prefs.groups = [...app.querySelectorAll('[data-grp]:checked')].map((x) => x.dataset.grp);
+    if (t.dataset.form) prefs.forms = [...app.querySelectorAll('[data-form]:checked')].map((x) => x.dataset.form);
+    savePrefs();
+    const c = WORDS.filter((x) => x[3] <= prefs.known && prefs.groups.includes(x[4])).length;
+    app.querySelector('.tset summary').textContent = `Settings · ${c} words · ${prefs.forms.length} transformations`;
+    next();
+  });
+  if (!tq) tq = makeCard();
+  drawCard();
+}
+
 const route = () => {
-  deck(mergedSet());
+  const tab = location.hash === '#transform' ? 'transform' : 'trains';
+  document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  if (tab === 'transform') transformPage(); else deck(mergedSet());
 };
 window.addEventListener('hashchange', route);
 fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).filter(valid); }).catch(() => {}).finally(route);
