@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE: calm study sheet, quick to tap through
+   IDEA: a box of flashcard decks from a Japanese notebook
+   PICTURE: the cards themselves, sentence big, answer under a tap
+   COLOUR/TYPE: paper white + ink, one colour per marked particle; Zen Kaku Gothic + Inter
+   LAYOUT: one column; deck list, then a deck's sections of cards */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#151413);--card:light-dark(#fff,#1f1e1c);--ink:light-dark(#1b1a18,#ece9e3);--mute:light-dark(#6f6a62,#a29d94);--line:light-dark(#e6e1d8,#34322e);--m1:light-dark(#d23c1e,#ff7556);--m2:light-dark(#2f4fb8,#8ea6ff);--m3:light-dark(#11806a,#4fd1b2);--m4:light-dark(#9a6a00,#f0c14b);--b1:light-dark(#fde9e3,#3a1f18);--b2:light-dark(#e6ecfd,#1c2440);--b3:light-dark(#dff5ef,#123129);--b4:light-dark(#fbf0d6,#3a2f12)}
+:root{--m5:light-dark(#7b3fb5,#c9a2ff);--m6:light-dark(#b02a78,#ff86c8);--b5:light-dark(#f1e6fb,#2c1d3d);--b6:light-dark(#fbe4f0,#3a1a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.jp,.s{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0 0 18px;color:var(--mute)}
+.back{display:inline-flex;align-items:center;min-height:40px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;margin-bottom:6px}
+.decks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.decks a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:64px}
+.decks .big{grid-row:span 2;font:700 30px/1 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--m1);min-width:1.4em;text-align:center}
+.decks .t{font-weight:700;font-size:17px}.decks .d{font-size:14px;color:var(--mute);grid-column:2}
+.decks .n{grid-row:span 2;grid-column:3;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.decks .mine .big{color:var(--m3)}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.key span{font-size:14px;border-radius:999px;padding:4px 10px;background:var(--card);border:1px solid var(--line)}
+.words{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.words summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.words dl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;margin:4px 0 10px;font-size:15px}
+.words dt{font:700 17px "Zen Kaku Gothic New",system-ui,sans-serif}.words .r{color:var(--mute)}
+</style>
+<main id="app"><p class="lead">Loading…</p></main>
+
+<style>
+section{margin-top:28px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:4px}
+.sh h2{font-size:24px;line-height:1.2;margin:0}
+.tools{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.tools button,.btn{font-weight:600;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;cursor:pointer}
+.how{color:var(--mute);margin:0 0 12px;font-size:15px}
+ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.card:focus-visible,.btn:focus-visible,.tools button:focus-visible,textarea:focus-visible{outline:3px solid var(--m1);outline-offset:2px}
+.card.open{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.top{display:flex;gap:12px;align-items:baseline}
+.num{font:700 13px Inter,system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums;width:1.6em;flex:none}
+.s{font-size:21px;line-height:1.6;letter-spacing:.02em;flex:1}
+.hint{font-size:13px;color:var(--mute);flex:none}
+.card.open .hint{visibility:hidden}
+.gl{display:block;margin:4px 0 0 calc(1.6em + 12px);font-size:13.5px;color:var(--mute)}
+.ans{display:none;margin:10px 0 0 calc(1.6em + 12px);padding-top:10px;border-top:1px dashed var(--line)}
+.card.open .ans{display:block;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-3px)}}
+.a{font-weight:600;margin:0 0 6px}
+.nt{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.nt>span{font-size:14.5px;line-height:1.4;border-radius:10px;padding:4px 10px;background:var(--bg)}
+.nt>.k1{background:var(--b1)}.nt>.k2{background:var(--b2)}.nt>.k3{background:var(--b3)}.nt>.k4{background:var(--b4)}.nt>.k5{background:var(--b5)}.nt>.k6{background:var(--b6)}
+.m1{color:var(--m1);font-weight:700}.m2{color:var(--m2);font-weight:700}.m3{color:var(--m3);font-weight:700}.m4{color:var(--m4);font-weight:700}.m5{color:var(--m5);font-weight:700}.m6{color:var(--m6);font-weight:700}
+.blank{display:inline-block;min-width:1.3em;border-bottom:2px solid var(--mute);text-align:center;color:transparent}
+.card.open .blank{color:var(--ink);border-color:var(--ink)}
+.card.open .blank.m1{color:var(--m1);border-color:var(--m1)}.card.open .blank.m2{color:var(--m2);border-color:var(--m2)}.card.open .blank.m3{color:var(--m3);border-color:var(--m3)}.card.open .blank.m4{color:var(--m4);border-color:var(--m4)}.card.open .blank.m5{color:var(--m5);border-color:var(--m5)}.card.open .blank.m6{color:var(--m6);border-color:var(--m6)}
+@media(max-width:480px){.s{font-size:19px}.hint{display:none}.ans,.gl{margin-left:0}}
+</style>
+
+<style>
+.add{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px 14px}
+.add summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.add textarea{width:100%;min-height:160px;font:14px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.add .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.add .msg{font-size:14px;color:var(--mute)}
+.add pre{overflow-x:auto;font-size:13px;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0 0}
+.foot{margin-top:30px;font-size:13px;color:var(--mute)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px;margin:0 0 14px}
+.lesson summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.lesson h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 4px}
+.lesson p{margin:0;font-size:15.5px;line-height:1.5}
+.lesson ul{margin:0;padding-left:1.2em;font-size:15.5px;line-height:1.5}
+.lesson li{margin:2px 0}
+.lesson .pic{font-size:17px;font-weight:600}
+</style>
+
+
+<style>
+/* TRAIN BUILDER: pick spans of the sentence, label them, watch Dolly's train assemble on the rails */
+:root{--night1:light-dark(#20263f,#0d1020);--night2:light-dark(#3a2f5c,#1d1838);--gold:#f2c14e;--flag:#e8443a}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.tiles{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+.tile{font:500 22px/1 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;min-width:34px;min-height:44px;padding:0 4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;position:relative;border-bottom:3px solid transparent}
+.tile.p{cursor:default;color:var(--mute);min-width:16px}
+.tile.sel{background:color-mix(in srgb,var(--gold) 35%,transparent);border-color:var(--gold)}
+.tile.r-carriage{border-bottom-color:#111;background:color-mix(in srgb,#111 8%,transparent)}
+.tile.r-white{border-bottom-color:var(--m2);background:var(--b2)}
+.tile.r-wengine{border-bottom-color:var(--m3);background:var(--b3)}
+.tile.r-engine{border-bottom-color:var(--m1);background:var(--b1)}
+.tile.f::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--flag)}
+.tile.ok{box-shadow:0 0 0 2px #22a06b inset}.tile.bad{box-shadow:0 0 0 2px var(--flag) inset}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pal button{font-weight:700;font-size:13.5px;min-height:38px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pal button[disabled]{opacity:.4;cursor:default}
+.pal .c-carriage{border-color:#111}.pal .c-white{border-color:var(--m2);color:var(--m2)}.pal .c-wengine{border-color:var(--m3);color:var(--m3)}.pal .c-engine{border-color:var(--m1);color:var(--m1)}.pal .c-flag{border-color:var(--flag);color:var(--flag)}.pal .c-inv{border-style:dashed}
+.pal .on{background:var(--ink);color:var(--card)}
+.who{display:flex;gap:8px;align-items:center;margin:6px 0 0;font-size:14px;color:var(--mute)}
+.who input{flex:1;min-height:36px;border-radius:9px;border:1px dashed var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+.rail{position:relative;margin:12px -14px 0;padding:34px 14px 22px;background:linear-gradient(180deg,var(--night1),var(--night2));overflow-x:auto;scrollbar-width:thin}
+.rail::before{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 22%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 37% 12%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 28%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 10%,#fff5 50%,transparent 51%);pointer-events:none}
+.track{display:flex;align-items:flex-end;gap:0;min-height:96px;width:max-content;min-width:100%;position:relative;padding-bottom:10px}
+.track::after{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:10px;background:linear-gradient(#9aa3b5,#9aa3b5) 0 2px/100% 2px no-repeat,linear-gradient(#9aa3b5,#9aa3b5) 0 7px/100% 2px no-repeat,repeating-linear-gradient(90deg,#5b4636 0 6px,transparent 6px 16px)}
+.empty{color:#c9cde0;font-size:14px;align-self:center;padding:30px 4px}
+.car{position:relative;display:flex;flex-direction:column;align-items:center;margin-left:12px;animation:roll .45s cubic-bezier(.2,.9,.3,1.2) both}
+.car:first-child{margin-left:0}
+.car:not(:first-child)::before{content:"";position:absolute;left:-12px;bottom:16px;width:12px;height:3px;background:#8b93a7;border-radius:2px}
+@keyframes roll{from{opacity:0;transform:translateX(-22px)}}
+.body{min-width:64px;padding:8px 12px 6px;border-radius:8px 8px 4px 4px;text-align:center;border:2px solid #0006;position:relative}
+.lbl{display:block;font:700 18px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;white-space:nowrap}
+.tag{display:block;font:700 9.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.wheels{display:flex;gap:16px;margin-top:-3px}
+.wheels i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ddd 0 2px,#333 3px 5px,#777 6px);border:1px solid #111}
+.k-carriage .body{background:linear-gradient(#2b2b30,#111114);color:#fff;border-color:#000}
+.k-carriage .body::after{content:"が";position:absolute;top:-10px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#111;font:700 12px/20px "Zen Kaku Gothic New",sans-serif}
+.k-carriage.fl .body::after{content:"(が)";width:auto;padding:0 5px;border-radius:10px}
+.k-white .body{background:linear-gradient(#ffffff,#e9ecf3);color:#1b1a18;border-color:#9aa3b5}
+.k-wengine .body{background:linear-gradient(#ffffff,#e4f4ee);color:#1b1a18;border-color:#4fa98f;border-radius:8px 14px 4px 4px}
+.k-wengine .body::before{content:"";position:absolute;right:8px;top:-10px;width:10px;height:10px;background:#e4f4ee;border:2px solid #4fa98f;border-bottom:0;border-radius:3px 3px 0 0}
+.k-engine .body{background:linear-gradient(#3a3a42,#121216);color:#fff;border-color:#000;border-radius:8px 22px 4px 4px;padding-right:20px;box-shadow:inset 0 -3px 0 var(--gold)}
+.k-engine .body::before{content:"";position:absolute;right:14px;top:-16px;width:12px;height:16px;background:#121216;border:2px solid #000;border-bottom:0;border-radius:3px 3px 0 0}
+.k-engine .body::after{content:"";position:absolute;right:-7px;bottom:6px;width:8px;height:14px;background:var(--gold);clip-path:polygon(0 0,100% 50%,0 100%)}
+.smoke{position:absolute;right:16px;top:-24px;width:10px;height:10px}
+.smoke i{position:absolute;width:10px;height:10px;border-radius:50%;background:#dfe3ee;opacity:0;animation:puff 2.4s infinite}
+.smoke i:nth-child(2){animation-delay:.8s}.smoke i:nth-child(3){animation-delay:1.6s}
+@keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-26px,-26px) scale(2.2)}}
+.k-inv .body{background:transparent;color:#e6e8f2;border:2px dashed #c9cde0aa}
+.k-inv .body::after{content:"∅が";position:absolute;top:-10px;right:-8px;padding:0 5px;height:20px;border-radius:10px;background:#c9cde0;color:#111;font:700 11px/20px Inter,sans-serif}
+.k-inv .wheels i{opacity:.45}
+.flagpole{position:absolute;left:6px;top:-30px;width:2px;height:30px;background:#d7dbe6}
+.flagpole::after{content:"は";position:absolute;left:2px;top:0;width:22px;height:15px;background:var(--flag);color:#fff;font:700 10px/15px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}
+.k-flag{align-self:flex-end;margin-bottom:10px}
+.k-flag .post{position:relative;width:2px;height:62px;background:#d7dbe6;margin:0 auto}
+.k-flag .post::after{content:"";position:absolute;left:2px;top:0;width:30px;height:20px;background:var(--flag);clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
+.k-flag .lbl{color:#fff;font-size:15px;margin-top:4px}
+.car.ok .body,.k-flag.ok .lbl{outline:3px solid #22a06b;outline-offset:2px}
+.car.bad .body,.k-flag.bad .lbl{outline:3px solid var(--flag);outline-offset:2px}
+.trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.score{font-size:14px;font-weight:700}
+.tans{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.tcard.open .tans{display:block;animation:in .18s ease-out}
+.tans h4{margin:10px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tans .rail{margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.legend span{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--card);border:1px solid var(--line)}
+</style>
+
+<script>
+{
+const LOCAL = 'cards-local';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const readLocal = () => { try { const v = JSON.parse(localStorage.getItem(LOCAL) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeLocal = (v) => { try { localStorage.setItem(LOCAL, JSON.stringify(v)); return true; } catch { return false; } };
+const app = document.getElementById('app');
+let shipped = [];
+
+const valid = (s) => s && typeof s.id === 'string' && /^[A-Za-z0-9-]+$/.test(s.id) && typeof s.title === 'string' && Array.isArray(s.sections);
+const allSets = () => [...readLocal().filter(valid).map((s) => ({ ...s, mine: true })), ...shipped];
+const count = (s) => s.sections.reduce((n, x) => n + (x.cards || []).length, 0);
+
+// Colour the set's marked characters (particles etc.) in already-escaped text.
+const marker = (marks) => {
+  const keys = Object.keys(marks || {}).sort((a, b) => b.length - a.length);
+  if (!keys.length) return (h) => h;
+  const re = new RegExp(keys.map((k) => esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  return (h) => h.replace(re, (m) => `<span class="m${marks[m] || marks[Object.keys(marks).find((k) => esc(k) === m)]}">${m}</span>`);
+};
+const noteKind = (n, marks) => { const k = Object.keys(marks || {}).find((x) => String(n).startsWith(x)); return k ? ' k' + marks[k] : ''; };
+
+function home() {
+  document.title = 'Practice cards';
+  const sets = allSets();
+  app.innerHTML = `<h1>Practice cards</h1><p class="lead">Read each card, answer in your head or out loud, then tap to check.</p>
+  <ol class="decks">${sets.map((s) => `<li><a href="#${esc(s.id)}" class="${s.mine ? 'mine' : ''}"><span class="big jp">${esc(s.icon || [...s.title][0])}</span><span class="t">${esc(s.title)}</span><span class="d">${esc(s.sub || (s.mine ? 'Added on this device' : ''))}</span><span class="n">${count(s)} cards</span></a></li>`).join('')}</ol>
+  <details class="add"><summary>Add a set from a chat</summary>
+    <p class="msg">Paste a set (JSON) that Claude gave you. It's kept in this browser only.</p>
+    <textarea id="paste" spellcheck="false" placeholder='{"id":"my-set","title":"…","sections":[…]}'></textarea>
+    <div class="row"><button class="btn" id="addBtn">Add set</button><span class="msg" id="addMsg"></span></div>
+    <details><summary class="msg">Format</summary><pre>{
+  "id": "te-form",            letters, digits, hyphens
+  "title": "て-form",
+  "sub": "Tae Kim 4.4",       optional
+  "marks": {"を":1,"に":2},   optional: characters to colour (1–4)
+  "key": ["を hand", "に pin"], optional legend
+  "words": [["川","かわ","river"]], optional word list
+  "sections": [{
+    "title": "Reading", "how": "What to do",
+    "cards": [{ "q": "私は肉{を}食べた。",   {x} = blank shown on reveal
+                "w": "肉 meat",               optional gloss under q
+                "a": "I ate meat.",
+                "n": ["を hand: …"] }]        optional notes
+  }]
+}</pre></details>
+  </details>
+  <p class="foot">Sets added here stay in this browser. Ask Claude to add a set to the page itself to have it everywhere.</p>`;
+  document.getElementById('addBtn').onclick = () => {
+    const msg = document.getElementById('addMsg');
+    let s;
+    try { s = JSON.parse(document.getElementById('paste').value); } catch { msg.textContent = 'That isn’t valid JSON.'; return; }
+    if (!valid(s)) { msg.textContent = 'Needs an id (letters, digits, hyphens), a title and sections.'; return; }
+    const list = readLocal().filter((x) => x.id !== s.id);
+    if (!writeLocal([s, ...list])) { msg.textContent = 'This browser won’t save it.'; return; }
+    location.hash = s.id;
+  };
+}
+
+const lessonHtml = (l, mk) => {
+  const p = (t) => `<p>${mk(esc(t))}</p>`;
+  const ul = (a) => `<ul>${a.map((t) => `<li>${mk(esc(t))}</li>`).join('')}</ul>`;
+  const part = (h, v, cls) => v && (Array.isArray(v) ? v.length : true) ? `<h3>${h}</h3>${Array.isArray(v) ? ul(v) : `<p class="${cls || ''}">${mk(esc(v))}</p>`}` : '';
+  return `<details class="lesson" open><summary>Lesson</summary>${part('Picture it', l.picture, 'pic')}${part('Main idea', l.idea)}${part('What it can hint', l.hints)}${part('Common mistakes', l.mistakes)}${(l.more || []).map((m) => part(esc(m.h), m.items)).join('')}</details>`;
+};
+
+function deck(s) {
+  document.title = s.title + ' · Practice cards';
+  const mk = marker(s.marks);
+  const q = (t) => esc(t).replace(/\{([^}]*)\}/g, (_, x) => `<span class="blank${s.marks && s.marks[x] ? ' m' + s.marks[x] : ''}">${x}</span>`);
+  const card = (c, i, si) => `<li><button class="card" aria-expanded="false" aria-label="Card ${i + 1}">
+    <span class="top"><span class="num">${i + 1}</span><span class="s">${q(c.q)}</span><span class="hint">Tap to check</span></span>
+    ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
+    <span class="ans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span class="${noteKind(n, s.marks).trim()}">${mk(esc(n))}</span>`).join('')}</span>` : ''}</span></button></li>`;
+  app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
+  ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
+  ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
+  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine (describes or hooks on)</span><span>🚂 Engine (always last)</span><span>🚩 Flag (は, can sit on a car)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the first and last character of a piece, then pick what it is. Tapping a labelled piece selects it: pick a new label, or tap another character to stretch it. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
+  ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
+    ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
+  ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
+  if (s.mine) document.getElementById('del').onclick = () => { writeLocal(readLocal().filter((x) => x.id !== s.id)); location.hash = ''; };
+  if (s.mode === 'train') app.querySelectorAll('.tcard').forEach((li) => { const [, si, i] = li.dataset.k.split(':'); li._c = s.sections[+si].cards[+i]; renderT(li); });
+  window.scrollTo(0, 0);
+}
+
+const tally = (sec) => {
+  const all = sec.querySelectorAll('.card'), open = sec.querySelectorAll('.card.open').length;
+  sec.querySelector('.ct').textContent = `${open} / ${all.length}`;
+  sec.querySelector('[data-all]').textContent = open === all.length ? 'Hide all' : 'Show all';
+};
+const setOpen = (b, on) => { b.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on)); };
+
+app.addEventListener('click', (e) => {
+  const sec = e.target.closest('section');
+  const b = e.target.closest('.card');
+  if (b) { setOpen(b, !b.classList.contains('open')); tally(sec); return; }
+  if (e.target.closest('[data-all]')) {
+    const cards = sec.querySelectorAll('.card'), on = [...cards].some((c) => !c.classList.contains('open'));
+    cards.forEach((c) => setOpen(c, on)); tally(sec);
+  }
+  if (e.target.closest('[data-shuffle]')) {
+    const ol = sec.querySelector('ol'), items = [...ol.children];
+    for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+    items.forEach((li, i) => { li.querySelector('.num').textContent = i + 1; setOpen(li.querySelector('.card'), false); ol.appendChild(li); });
+    tally(sec);
+  }
+});
+
+
+// ---------- Train builder ----------
+const ROLES = { carriage: 'Carriage', white: 'White car', wengine: 'White engine', engine: 'Engine' };
+const PUNCT = /[。、！？「」・\s]/;
+const tstate = new Map(); // key -> {segs:[{s,e,r,f}], sel:[a,b]|null, anchor, inv:{on,who}}
+const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], sel: null, anchor: null, inv: { on: false, who: '' } }); return tstate.get(k); };
+const segAt = (st, i) => st.segs.find((g) => i >= g.s && i <= g.e);
+
+function carHtml(text, r, f, mark, who) {
+  const m = mark ? ' ' + mark : '';
+  if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">Invisible carriage</span></div><div class="wheels"><i></i><i></i></div></div>`;
+  if (!r) return `<div class="car k-flag${m}"><div class="post"></div><span class="lbl">${esc(text)}</span></div>`;
+  const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
+  return `<div class="car k-${r}${f ? ' fl' : ''}${m}">${f ? '<span class="flagpole"></span>' : ''}${smoke}<div class="body"><span class="lbl">${esc(text)}</span><span class="tag">${ROLES[r]}${f ? ' · flagged' : ''}</span></div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+}
+const trainHtml = (items) => `<div class="rail"><div class="track">${items.length ? items.join('') : '<span class="empty">Tap characters, then pick a part to start building the train.</span>'}</div></div>`;
+
+function keySegs(c) { // key entries with positions
+  let pos = 0; const q = c.q, out = [];
+  for (const k of c.t || []) { const i = q.indexOf(k.x, pos); if (i < 0) continue; out.push({ s: i, e: i + [...k.x].length - 1, r: k.r === 'skip' ? 'skip' : (k.r || null), f: !!k.f, x: k.x }); pos = i + k.x.length; }
+  return out;
+}
+
+function renderT(li) {
+  const c = li._c, st = tget(li.dataset.k), chars = [...c.q];
+  const selOn = st.sel != null;
+  li.querySelector('.tiles').innerHTML = chars.map((ch, i) => {
+    if (PUNCT.test(ch)) return `<span class="tile p">${esc(ch)}</span>`;
+    const g = segAt(st, i), cls = ['tile'];
+    if (g) { if (g.r) cls.push('r-' + g.r); if (g.f) cls.push('f'); if (g.mark) cls.push(g.mark); }
+    if (selOn && i >= st.sel[0] && i <= st.sel[1]) cls.push('sel');
+    return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(ch)}">${esc(ch)}</button>`;
+  }).join('');
+  const selSeg = selOn && st.segs.find((g) => g.s === st.sel[0] && g.e === st.sel[1]);
+  li.querySelectorAll('.pal [data-r]').forEach((b) => { b.disabled = !selOn; b.classList.toggle('on', !!selSeg && selSeg.r === b.dataset.r); });
+  const fb = li.querySelector('.pal [data-flag]'); fb.disabled = !selOn; fb.classList.toggle('on', !!selSeg && selSeg.f);
+  li.querySelector('.pal [data-clear]').disabled = !selOn;
+  li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
+  const w = li.querySelector('.who'); w.hidden = !st.inv.on;
+  const items = [];
+  if (st.inv.on) items.push(carHtml('', 'inv', false, st.inv.mark, st.inv.who));
+  [...st.segs].sort((a, b) => a.s - b.s).forEach((g) => items.push(carHtml(chars.slice(g.s, g.e + 1).join(''), g.r, g.f, g.mark)));
+  li.querySelector('.build').innerHTML = trainHtml(items);
+}
+
+function labelSel(li, r, flagToggle) {
+  const st = tget(li.dataset.k); if (!st.sel) return;
+  const [a, b] = st.sel;
+  let g = st.segs.find((x) => x.s === a && x.e === b);
+  if (!g) { st.segs = st.segs.filter((x) => x.e < a || x.s > b); g = { s: a, e: b, r: null, f: false }; st.segs.push(g); }
+  if (flagToggle) g.f = !g.f; else g.r = g.r === r ? null : r;
+  if (!g.r && !g.f) st.segs = st.segs.filter((x) => x !== g);
+  st.segs.forEach((x) => delete x.mark); delete st.inv.mark;
+  li.querySelector('.score').textContent = '';
+  renderT(li);
+}
+
+function checkT(li) {
+  const c = li._c, st = tget(li.dataset.k), key = keySegs(c).filter((k) => k.r !== 'skip');
+  let ok = 0, tot = key.length;
+  st.segs.forEach((g) => { const k = key.find((k) => k.s === g.s && k.e === g.e); g.mark = k && k.r === g.r && k.f === g.f ? 'ok' : 'bad'; if (g.mark === 'ok') ok++; });
+  if (c.z) { tot++; st.inv.mark = st.inv.on ? 'ok' : 'bad'; if (st.inv.on) ok++; } else if (st.inv.on) st.inv.mark = 'bad';
+  const missed = key.filter((k) => !st.segs.some((g) => g.s === k.s && g.e === k.e)).length;
+  li.querySelector('.score').textContent = `${ok} / ${tot} right${missed ? ` · ${missed} piece${missed > 1 ? 's' : ''} not labelled` : ''}${c.z && !st.inv.on ? ' · there’s an invisible carriage' : ''}`;
+  renderT(li);
+}
+
+function tcardHtml(c, i, k, mk) {
+  const key = keySegs(c), chars = [...c.q], items = [];
+  if (c.z) items.push(carHtml('', 'inv', false, '', c.z));
+  key.filter((x) => x.r !== 'skip').forEach((x) => items.push(carHtml(x.x, x.r, x.f)));
+  return `<li class="tcard" data-k="${k}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
+  ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
+  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button></div>
+  <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
+  <div class="build"></div>
+  <div class="trow"><button class="btn" data-check>Check</button><button class="btn" data-ans>Answer</button><button class="btn" data-reset>Reset</button><span class="score"></span></div>
+  <div class="tans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span>${mk(esc(n))}</span>`).join('')}</span>` : ''}<h4>Dolly's train</h4>${trainHtml(items)}</div></li>`;
+}
+
+app.addEventListener('click', (e) => {
+  const li = e.target.closest('.tcard'); if (!li) return;
+  const st = tget(li.dataset.k);
+  const t = e.target.closest('.tile[data-i]');
+  if (t) {
+    const i = +t.dataset.i, g = segAt(st, i);
+    if (st.anchor != null) {
+      // second tap: stretch the selection to this tile (works across labelled pieces, e.g. 学生 + だ)
+      if (!(st.sel && i >= st.sel[0] && i <= st.sel[1] && st.sel[0] === st.sel[1])) st.sel = [Math.min(st.sel[0], i), Math.max(st.sel[1], i)];
+      st.anchor = null;
+    } else if (st.sel && i >= st.sel[0] && i <= st.sel[1]) { st.sel = null; }
+    else if (g) { st.sel = [g.s, g.e]; st.anchor = g.s; }
+    else { st.anchor = i; st.sel = [i, i]; }
+    renderT(li); return;
+  }
+  const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.sel = null; st.anchor = null; renderT(li); return; }
+  if (e.target.closest('[data-flag]')) { labelSel(li, null, true); return; }
+  if (e.target.closest('[data-clear]')) { if (st.sel) { const [a, b] = st.sel; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.sel = null; st.anchor = null; } renderT(li); return; }
+  if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); if (st.inv.on) li.querySelector('[data-who]').focus(); return; }
+  if (e.target.closest('[data-check]')) { checkT(li); return; }
+  if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
+  if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
+});
+app.addEventListener('input', (e) => {
+  const inp = e.target.closest('[data-who]'); if (!inp) return;
+  const li = inp.closest('.tcard'), st = tget(li.dataset.k); st.inv.who = inp.value;
+  const lbl = li.querySelector('.build .k-inv .lbl'); if (lbl) lbl.textContent = inp.value || '?';
+});
+
+const route = () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const s = id && allSets().find((x) => x.id === id);
+  if (s) deck(s); else home();
+};
+window.addEventListener('hashchange', route);
+fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).filter(valid); }).catch(() => {}).finally(route);
+}
+</script>
+</div>
+</body>
+</html>
