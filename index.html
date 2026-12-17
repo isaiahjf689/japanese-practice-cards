@@ -303,6 +303,22 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tcard.open .tans{display:block;animation:in .18s ease-out}
 .tans h4{margin:10px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .tans .rail{margin-top:6px}
+/* The core: carriage ⟷ engine, with the sentence type */
+.rail.has-core{padding-bottom:92px}
+.rail.has-core>.track{min-width:max(100%,290px)}
+.tv-fit .rail.has-core>.track{justify-content:center}
+.coreband{position:absolute;left:0;right:0;top:100%;height:72px;pointer-events:none}
+.coreband svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.coreband .cb-base{fill:none;stroke:var(--cc);stroke-width:3;stroke-linecap:round;opacity:.35}
+.coreband .cb-flow{fill:none;stroke:var(--cc);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;filter:drop-shadow(0 0 4px var(--cc));animation:cbflow 1.1s linear infinite}
+@keyframes cbflow{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){.coreband .cb-flow{animation:none}}
+.coreband .cb-head{fill:var(--cc)}
+.coreband .cb-end{fill:var(--night2);stroke:var(--cc);stroke-width:2}
+.cb-pill{position:absolute;transform:translateX(-50%);white-space:nowrap;text-align:center;padding:5px 12px 6px;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 28%,#14172a),#111426);border:1.5px solid var(--cc);box-shadow:0 0 0 3px #0006,0 0 16px color-mix(in srgb,var(--cc) 45%,transparent);color:#fff}
+.cb-pill b{display:block;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--cc)}
+.cb-pill span{display:block;font:600 12px/1.3 "Zen Kaku Gothic New",system-ui,sans-serif;color:#e9e6f5}
+.coreband.t-verb{--cc:#f2c14e}.coreband.t-adj{--cc:#ff86c8}.coreband.t-noun{--cc:#8ea6ff}.coreband.t-none{--cc:#9aa3b5}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .legend span{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--card);border:1px solid var(--line)}
 </style>
@@ -492,7 +508,8 @@ function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
   const ek = r === 'engine' ? engineKind(shown) : null;
   const cp = r === 'white' ? carP(shown) : null;
-  const tag = r === 'time' ? 'when' : hook ? 'hook · how / then' : ek ? `${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? subj : r === 'white' ? (cp ? cp[1] : 'white car') : r === 'wengine' ? 'white engine' : ROLES[r];
+  const exv = ek && ek.k === 'verb' && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shown);
+  const tag = r === 'time' ? 'when' : hook ? 'hook · how / then' : ek ? `${ek.exist ? 'doesn’t exist' : exv ? 'exists' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? subj : r === 'white' ? (cp ? cp[1] : 'white car') : r === 'wengine' ? 'white engine' : ROLES[r];
   const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
   const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
   const clock = r === 'time' ? '<span class="clock" aria-hidden="true"><i></i><i></i></span>' : '';
@@ -500,6 +517,38 @@ function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   return `<div class="car k-${r}${cp ? ' p-' + cp[2] : ''}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}${clock}${pbadge}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · 🚩' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
+
+// Dolly's three kinds of sentence, decided by the engine (Lesson 1).
+function coreType(t, hooked) {
+  if (!t) return null;
+  const ek = engineKind(t), past = ek.past ? ' · past' : '';
+  if (ek.exist) return { t: 'adj', h: 'Adjective sentence', s: 'the carriage doesn’t exist' + past };
+  if (ek.k === 'adj') return { t: 'adj', h: 'Adjective sentence', s: (ek.neg ? 'describes the carriage · not' : 'describes the carriage') + past };
+  if (ek.k === 'da') return { t: 'noun', h: 'Noun sentence', s: (ek.neg ? 'carriage ≠ B' : 'carriage = B') + past };
+  if (/^(いる|ある|いない|いた|あった|いなかった)$/.test(t)) return { t: 'verb', h: 'Verb sentence', s: (hooked ? (ek.neg ? 'the carriage doesn’t exist doing it' : 'the carriage exists, doing it') : (ek.neg ? 'the carriage doesn’t exist' : 'the carriage exists')) + past };
+  return { t: 'verb', h: 'Verb sentence', s: (ek.neg ? 'the carriage doesn’t do it' : 'the carriage does something') + past };
+}
+let cbN = 0;
+// Draw the glowing link under the rails from the carriage to the engine, with the sentence type on it.
+function drawCore(track) {
+  const band = track.querySelector(':scope > .coreband'); if (!band || !track.offsetWidth) return;
+  const W = track.offsetWidth, mid = (u) => u.offsetLeft + u.offsetWidth / 2;
+  const cu = track.querySelector(':scope > .unit[data-core="c"]'), eu = track.querySelector(':scope > .unit[data-core="e"]');
+  if (!eu) { band.innerHTML = ''; return; }
+  const xe = mid(eu), xc = cu ? mid(cu) : null, id = 'cb' + (++cbN), Y = 6, D = 30;
+  const head = `<marker id="${id}" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="cb-head" d="M0 0 L10 5 L0 10 Z"/></marker>`;
+  let path, px, s = band.dataset.s;
+  if (xc == null) { path = `M${xe} ${Y} L${xe} ${Y + D * 0.75}`; px = xe; s = 'no carriage labelled yet · ∅?'; band.classList.replace(band.classList[1], 't-none'); }
+  else { path = `M${xc} ${Y} C${xc} ${Y + D}, ${xe} ${Y + D}, ${xe} ${Y}`; px = (xc + xe) / 2; }
+  const py = Y + D * 0.75 + 2;
+  band.innerHTML = `<svg viewBox="0 0 ${W} 72" preserveAspectRatio="none" aria-hidden="true"><defs>${head}</defs><path class="cb-base" d="${path}"/><path class="cb-flow" d="${path}" marker-end="url(#${id})"${xc != null ? ` marker-start="url(#${id})"` : ''}/></svg><div class="cb-pill" style="left:${px}px;top:${py}px"><b>Core · ${esc(band.dataset.h)}</b><span>${esc(s)}</span></div>`;
+  const pill = band.querySelector('.cb-pill'), half = pill.offsetWidth / 2;
+  pill.style.left = Math.max(half, Math.min(W - half, px)) + 'px';
+}
+// Redraw whenever a train appears or changes size (first paint, fonts, opening the answer, full screen).
+const coreRO = new ResizeObserver((es) => es.forEach((e) => drawCore(e.target)));
+const coreWatch = (root) => root.querySelectorAll?.('.track').forEach((t) => { if (t.querySelector(':scope > .coreband') && !t._cw) { t._cw = 1; coreRO.observe(t); } });
+new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && !n.closest('.coreband')) { coreWatch(n); if (n.matches('.track')) coreWatch(n.parentElement); } }))).observe(document.body, { childList: true, subtree: true });
 
 // Turn a flat list of pieces into Dolly's picture: flags above, cars on the rails,
 // describers as sticky notes pinned to the noun after them (with a mini train inside when the note is a whole clause).
@@ -511,6 +560,7 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const hooked = top.some((g) => g.r === 'wengine' && isHook(shownText(txt(g), g.f)));
   const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'exists'
     : subjRole(eng ? engineKind(shownText(txt(eng), eng.f)) : null);
+  const core = mini ? null : coreType(eng ? shownText(txt(eng), eng.f) : null, hooked);
   const notesFor = new Map(), loose = [];
   top.forEach((g, i) => {
     if (!isNote(g)) return;
@@ -540,9 +590,14 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
     seq = order.filter((id) => byId.has(id)).map((id) => byId.get(id));
     units.forEach((u, i) => { if (!seq.includes(u)) seq.splice(Math.min(i, seq.length), 0, u); });
   }
-  const items = seq.map((u) => `<div class="unit" data-u="${u.id}">${u.html}</div>`);
+  if (core) { // which units are the core: the main carriage (or ∅) and the engine
+    const c = top.find((g) => g.r === 'carriage');
+    const cu = units.find((u) => c ? u.id === c.s + '-' + c.e : u.id === 'inv'), eu = units.find((u) => u.id === eng.s + '-' + eng.e);
+    if (cu) cu.core = 'c'; if (eu) eu.core = 'e';
+  }
+  const items = seq.map((u) => `<div class="unit" data-u="${u.id}"${u.core ? ` data-core="${u.core}"` : ''}>${u.html}</div>`);
   const empty = mini ? '' : '<span class="empty">Tap characters, then pick a label to start building the train.</span>';
-  return `<div class="rail${mini ? ' sm' : ''}">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : empty}</div></div>`;
+  return `<div class="rail${mini ? ' sm' : ''}${core ? ' has-core' : ''}">${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}<div class="track">${items.length ? items.join('') : empty}${core ? `<div class="coreband t-${core.t}" data-h="${esc(core.h)}" data-s="${esc(core.s)}"></div>` : ''}</div></div>`;
 }
 
 function keySegs(c) { // flatten the key (with nested "k" children for clauses) into positioned pieces
