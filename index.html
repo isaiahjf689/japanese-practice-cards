@@ -158,6 +158,11 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 @keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}
 .flags{display:flex;gap:18px;align-items:flex-end;margin:-18px 0 14px;padding:0 4px;min-height:58px;border-bottom:1px dashed #c9cde055;padding-bottom:6px;width:max-content;min-width:100%}
 .fpost{display:flex;flex-direction:column;align-items:flex-start;animation:roll .45s cubic-bezier(.2,.9,.3,1.2) both}
+.plant{position:absolute;left:8px;bottom:calc(100% - 6px);height:46px;z-index:2;pointer-events:none}
+.plant>i{position:absolute;left:0;bottom:0;width:3px;height:46px;background:#d7dbe6;border-radius:2px}
+.plant>i::after{content:"は";position:absolute;left:3px;top:0;width:34px;height:22px;background:var(--flag);color:#fff;font:700 12px/22px "Zen Kaku Gothic New",sans-serif;text-align:center;font-style:normal;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
+.plant .ptag{position:absolute;left:42px;top:2px;white-space:nowrap;font:800 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffb3ac}
+.track>.unit:has(.plant){margin-top:50px}
 .fpost .pole{position:relative;width:3px;height:40px;background:#d7dbe6;border-radius:2px}
 .fpost .pole::after{content:"は";position:absolute;left:3px;top:0;width:34px;height:22px;background:var(--flag);color:#fff;font:700 12px/22px "Zen Kaku Gothic New",sans-serif;text-align:center;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
 .ftag{display:block;margin-top:3px;font:700 9px/1.3 Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#ffb3ab}
@@ -485,7 +490,8 @@ const shownText = (t, f) => f ? (t.replace(/は$/, '') || t) : t;
 // て/で/く forms hook onto the engine after them; every other white engine is a sticky note on the noun after it.
 const isHook = (t) => /[てでく]$/.test(t);
 // What kind of engine is it? verb (does) · だ (=) · い-adjective (is) — plus ない (non-existence) and past.
-function engineKind(t) {
+function engineKind(t, raw = t) {
+  if (/(では|じゃ)$/.test(raw)) return { k: 'da', neg: false, past: false, open: true };
   let neg = false, past = false, base = t;
   if (/なかった$/.test(t)) { neg = past = true; base = t.replace(/なかった$/, 'ない'); }
   else if (/ない$/.test(t)) neg = true;
@@ -516,15 +522,16 @@ function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   if (r === 'inv') return `<div class="car k-inv${m}"><div class="body"><span class="lbl">${esc(who || '?')}</span><span class="tag">${subj}</span></div><div class="wheels"><i></i><i></i></div></div>`;
   const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
-  const ek = r === 'engine' ? engineKind(shown) : null;
+  const ek = r === 'engine' ? engineKind(shown, text) : null;
   const cp = r === 'white' ? carP(shown) : null;
   const exv = ek && ek.k === 'verb' && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shown);
-  const tag = r === 'time' ? 'when' : hook ? 'hook · how / then' : ek ? `${ek.exist ? 'doesn’t exist' : exv ? 'exists' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? subj : r === 'white' ? (cp ? cp[1] : 'white car') : r === 'wengine' ? 'white engine' : ROLES[r];
+  const tag = r === 'time' ? 'when' : hook ? 'hook · how / then' : ek && ek.open ? `“= ${shown.replace(/(で|じゃ)$/, '')}” · open` : ek ? `${ek.exist ? 'doesn’t exist' : exv ? 'exists' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? subj : r === 'white' ? (cp ? cp[1] : 'white car') : r === 'wengine' ? 'white engine' : ROLES[r];
   const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
   const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
   const clock = r === 'time' ? '<span class="clock" aria-hidden="true"><i></i><i></i></span>' : '';
   const pbadge = cp ? `<span class="pbadge">${cp[0]}</span>` : '';
-  return `<div class="car k-${r}${cp ? ' p-' + cp[2] : ''}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}${clock}${pbadge}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · 🚩' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const plant = f ? `<span class="plant" aria-label="flagged with は"><i></i><span class="ptag">as for ${ek && ek.open ? '“= ' + esc(shown.replace(/(で|じゃ)$/, '')) + '”' : esc(shown)}…</span></span>` : '';
+  return `<div class="car k-${r}${cp ? ' p-' + cp[2] : ''}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${plant}${ek && ek.neg || f ? '' : smoke}${plate}${clock}${pbadge}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
 
@@ -567,12 +574,12 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const txt = (g) => chars.slice(g.s, g.e + 1).join('');
   const top = segs.filter((g) => !segs.some((p) => p.r === 'wengine' && within(g, p))).sort((x, y) => x.s - y.s);
   const isNote = (g) => g.r === 'wengine' && !isHook(shownText(txt(g), g.f));
-  const eng = top.find((g) => g.r === 'engine');
+  const eng = top.filter((g) => g.r === 'engine').pop(); // the last engine drives the sentence
   const hooked = top.some((g) => g.r === 'wengine' && isHook(shownText(txt(g), g.f)));
   const subj = eng && !hooked && /^(いる|ある|いない|いた|あった|いなかった)$/.test(shownText(txt(eng), eng.f)) ? 'exists'
     : subjRole(eng ? engineKind(shownText(txt(eng), eng.f)) : null);
   // ペンでは + ない split into a flag and a bare ない engine is still "this ≠ pen", not non-existence.
-  const denies = top.some((g) => g !== eng && /(では|じゃ|で)$/.test(txt(g)) && g.s < (eng ? eng.s : 0));
+  const denies = top.some((g) => g !== eng && /(では|じゃ)$/.test(txt(g)) && g.s < (eng ? eng.s : 0));
   const core = mini ? null : coreType(eng ? shownText(txt(eng), eng.f) : null, hooked, denies);
   const notesFor = new Map(), loose = [];
   top.forEach((g, i) => {
@@ -593,7 +600,7 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   top.forEach((g) => {
     if (isNote(g) && !loose.includes(g)) return;
     const n = notes(g);
-    if (g.f) flags.push(`<div class="unit">${!g.r ? n : ''}${flagHtml(txt(g), g.mark)}</div>`);
+    if (g.f && !g.r) flags.push(`<div class="unit">${n}${flagHtml(txt(g), g.mark)}</div>`);
     if (g.r) units.push({ id: g.s + '-' + g.e, rank: rank(g), s: g.s, html: n + carHtml(txt(g), g.r, g.f, g.mark, '', '', subj) });
   });
   units.sort((a, b) => a.rank - b.rank || a.s - b.s);
