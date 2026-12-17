@@ -786,9 +786,11 @@ const NF = [
   ['dewanakatta', 'was not', 'L7', 'ではない is an い-adjective ending, so its past is ではなかった (じゃなかった).', (w) => [w + 'ではなかった', w + 'じゃなかった']],
   ['na', 'before a noun (な)', 'L6', 'Before a noun, a な-adjective’s だ becomes な: it’s a white engine describing that noun.', (w) => [w + 'な'], 'na'],
 ];
+// What the front of a card asks for, without giving away the ending.
+const FRONT = { te: 'hook form', ta: 'past', nai: 'negative', nakatta: 'negative past', teiru: 'continuous', teita: 'past continuous', teinai: 'negative continuous', teinakatta: 'negative past continuous', masu: 'polite', masen: 'polite negative', tai: 'want to', pot: 'can (potential)', caus: 'make / let do (causative)', recv: 'receptive', vol: 'let’s (volitional)', kunai: 'negative', katta: 'past', kunakatta: 'negative past', kute: 'hook form', da: 'is', dewanai: 'is not', dewanakatta: 'was not', na: 'before a noun' };
 const GROUPS = [['verb', 'Verbs'], ['i-adj', 'い-adjectives'], ['na-adj', 'な-adjectives'], ['noun', 'Nouns']];
 const readPrefs = () => { try { return JSON.parse(localStorage.getItem(TPREF) || 'null'); } catch { return null; } };
-const prefs = Object.assign({ known: 409, groups: ['verb', 'i-adj'], forms: ['te', 'ta', 'nai', 'nakatta', 'kunai', 'katta'] }, readPrefs() || {});
+const prefs = Object.assign({ known: 409, groups: ['verb', 'i-adj'], forms: ['te', 'ta', 'nai', 'nakatta', 'kunai', 'katta'], dir: 'fwd' }, readPrefs() || {});
 try { const k = +localStorage.getItem(KNOWN); if (k) prefs.known = k; } catch {}
 const savePrefs = () => { try { localStorage.setItem(TPREF, JSON.stringify(prefs)); localStorage.setItem(KNOWN, String(prefs.known)); } catch {} };
 const norm = (x) => String(x || '').replace(/[\s。、.,!！?？]/g, '');
@@ -815,7 +817,14 @@ function makeCard() {
       const st = (x) => (x === 'いい' || x === '良い') ? 'よ' : x.slice(0, -1);
       ans = [f[4](st(w)), f[4](st(r))]; rule = w === 'いい' ? 'いい borrows よい’s stem: よ-.' : `Stem: ${w.slice(0, -1)}`;
     } else { ans = [...f[4](w), ...f[4](r)]; }
-    return { w, r, m, g, f, ans: [...new Set(ans)], why, rule };
+    const card = { w, r, m, g, f, ans: [...new Set(ans)], why, rule };
+    card.back = prefs.dir === 'back' || (prefs.dir === 'mix' && Math.random() < 0.5);
+    if (card.back) { // the same string can come from more than one form (食べられる: can / receptive)
+      const same = [];
+      if (g === 'verb') VF.forEach((x) => { try { if (vbuild(w, r, x[0])[0] === card.ans[0]) same.push(FRONT[x[0]]); } catch {} });
+      card.names = same.length ? [...new Set(same)] : [FRONT[f[0]]];
+    }
+    return card;
   }
   return null;
 }
@@ -834,6 +843,7 @@ function transformPage() {
   <p class="tstats" id="tstats">${tscore.total ? `Last session: ${tscore.right} / ${tscore.total} good` : ''}</p>
   <div class="tset"><h2 class="tset-h">Settings <span id="tcount">· ${count()} words · ${prefs.forms.length} transformations</span></h2>
     <label class="known">Kaishi cards I know <input type="number" inputmode="numeric" min="1" max="1500" id="known" value="${prefs.known}"></label>
+    <h3>Direction</h3><div class="chks">${[['fwd', 'Dictionary → transformed'], ['back', 'Transformed → dictionary'], ['mix', 'Mix both']].map(([v, l]) => `<label class="chk"><input type="radio" name="tdir" data-dir="${v}" ${prefs.dir === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <h3>Groups</h3><div class="chks">${GROUPS.map(([g, l]) => `<label class="chk"><input type="checkbox" data-grp="${g}" ${prefs.groups.includes(g) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <h3>Verbs</h3><div class="chks">${formRow(VF)}</div>
     <h3>い-adjectives</h3><div class="chks">${formRow(IF)}</div>
@@ -843,6 +853,7 @@ function transformPage() {
   app.querySelector('.tset').addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'known') prefs.known = Math.max(1, Math.min(1500, +t.value || 1));
+    if (t.dataset.dir) prefs.dir = t.dataset.dir;
     if (t.dataset.grp) prefs.groups = [...app.querySelectorAll('[data-grp]:checked')].map((x) => x.dataset.grp);
     if (t.dataset.form) prefs.forms = [...app.querySelectorAll('[data-form]:checked')].map((x) => x.dataset.form);
     savePrefs();
@@ -869,9 +880,12 @@ function study() {
     if (i >= 0) return again.splice(i, 1)[0].c;
     return makeCard();
   };
-  const front = () => `<span class="tgrp">${esc(GROUPS.find((g) => g[0] === cur.g)[1])}</span>
-    <div class="tw jp">${esc(cur.w)}</div><div class="tr jp">${cur.r !== cur.w ? esc(cur.r) : ''}</div><div class="tm">${esc(cur.m)}</div>
-    <div class="tf">${esc(cur.f[1])} <small>${cur.f[2]}</small></div>`;
+  const grp = () => esc(GROUPS.find((g) => g[0] === cur.g)[1]);
+  const front = () => cur.back
+    ? `<span class="tgrp">${grp()} · backwards</span><div class="tw jp">${esc(cur.ans[0])}</div><div class="tr jp">${cur.ans[1] && cur.ans[1] !== cur.ans[0] && !/(じゃ|では)/.test(cur.ans[1]) ? esc(cur.ans[1]) : ''}</div>
+       <div class="tf">dictionary form · which form?</div>`
+    : `<span class="tgrp">${grp()}</span><div class="tw jp">${esc(cur.w)}</div><div class="tr jp">${cur.r !== cur.w ? esc(cur.r) : ''}</div><div class="tm">${esc(cur.m)}</div>
+       <div class="tf">${esc(FRONT[cur.f[0]] || cur.f[1])}</div>`;
   const draw = () => {
     ov.querySelector('#stc').textContent = `${tscore.right} good · ${tscore.total - tscore.right} again · ${again.length} waiting`;
     if (!cur) { card.innerHTML = '<p class="how">Nothing to practise with these settings.</p>'; bar.innerHTML = '<button class="st-btn" data-end>Back</button>'; return; }
@@ -879,7 +893,10 @@ function study() {
       card.innerHTML = front();
       bar.innerHTML = '<button class="st-btn st-show" data-show>Show answer</button>';
     } else {
-      card.innerHTML = front() + `<hr class="st-hr"><div class="st-ans jp">${esc(cur.ans[0])}</div>${cur.ans.length > 1 ? `<div class="st-alt jp">${esc(cur.ans.slice(1).join(' · '))}</div>` : ''}
+      const backSide = cur.back
+        ? `<div class="st-ans jp">${esc(cur.w)}</div><div class="st-alt jp">${cur.r !== cur.w ? esc(cur.r) + ' · ' : ''}${esc(cur.m)}</div><div class="tf">${esc(cur.names.join(' or '))} <small>${cur.f[2]}</small></div>`
+        : `<div class="st-ans jp">${esc(cur.ans[0])}</div>${cur.ans.length > 1 ? `<div class="st-alt jp">${esc(cur.ans.slice(1).join(' · '))}</div>` : ''}<div class="st-alt">${esc(cur.f[1])} · ${cur.f[2]}</div>`;
+      card.innerHTML = front() + `<hr class="st-hr">${backSide}
         <p class="why">${esc(cur.why)}</p>${cur.rule ? `<p class="why">${esc(cur.rule)}</p>` : ''}`;
       bar.innerHTML = `<button class="st-btn g-again" data-g="1">Again<small>soon</small></button><button class="st-btn g-hard" data-g="2">Hard<small>later</small></button><button class="st-btn g-good" data-g="3">Good<small>done</small></button><button class="st-btn g-easy" data-g="4">Easy<small>done</small></button>`;
     }
