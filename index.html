@@ -432,7 +432,7 @@ function renderT(li) {
   li.querySelector('.pal [data-inv]').classList.toggle('on', st.inv.on);
   li.querySelector('.who').hidden = !st.inv.on;
   li.querySelector('.build').innerHTML = trainHtml(chars, st.segs, st.inv);
-  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label. Label a whole clause as a white engine, then label the pieces inside it.';
+  li.querySelector('.picked').textContent = selOn ? `Selected: ${chars.slice(sp[0], sp[1] + 1).join('')}` : 'Tap characters to select them (as many as you want), then pick a label (the selection clears after each label). Label a whole clause as a white engine, then label the pieces inside it.';
 }
 
 function labelSel(li, r, flagToggle) {
@@ -481,7 +481,7 @@ app.addEventListener('click', (e) => {
   const t = e.target.closest('.tile[data-i]');
   if (t) { const i = +t.dataset.i; if (st.picked.has(i)) st.picked.delete(i); else st.picked.add(i); renderT(li); return; }
   const r = e.target.closest('[data-r]'); if (r && !r.disabled) { labelSel(li, r.dataset.r); st.picked.clear(); renderT(li); return; }
-  if (e.target.closest('[data-flag]')) { labelSel(li, null, true); return; }
+  if (e.target.closest('[data-flag]')) { const b = e.target.closest('[data-flag]'); if (!b.disabled) { labelSel(li, null, true); st.picked.clear(); renderT(li); } return; }
   if (e.target.closest('[data-desel]')) { st.picked.clear(); renderT(li); return; }
   if (e.target.closest('[data-clear]')) { const sp = span(st); if (sp) { const [a, b] = sp; st.segs = st.segs.filter((x) => x.e < a || x.s > b); st.picked.clear(); } renderT(li); return; }
   if (e.target.closest('[data-inv]')) { st.inv.on = !st.inv.on; delete st.inv.mark; renderT(li); if (st.inv.on) li.querySelector('[data-who]').focus(); return; }
