@@ -1,7 +1,8 @@
-# Japanese practice cards
+# Train Builder
 
-Tap-to-reveal practice decks for Japanese, plus a **train builder** for Cure Dolly's sentence model.
-All the content lives in `sets.json`; `index.html` is the whole app (no build step, no dependencies).
+Take apart Japanese sentences with Cure Dolly's train model: carriages, white cars, white engines (sticky notes and hooks),
+engines, は flags, invisible ∅が carriages and time cars. One page: build any sentence you type or paste (saved on the device),
+then practise with answer-checked sentences from `sets.json`. `index.html` is the whole app (no build step, no dependencies).
 
 ## Run it locally
 

@@ -9,9 +9,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Practice">
+<meta name="apple-mobile-web-app-title" content="Trains">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Practice cards</title>
+<title>Train Builder</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Inter:wght@400;600;700&display=swap">
 <style>
 /* VOICE: calm study sheet, quick to tap through
@@ -276,6 +276,11 @@ const writeMine = (v) => { try { localStorage.setItem(MINE, JSON.stringify(v)); 
 const ownSet = () => ({ id: 'my-trains', title: 'Build your own train', icon: '✍', mode: 'train', custom: true,
   sub: 'Type or paste any Japanese sentence and take it apart · saved on this device',
   sections: [{ title: 'My sentences', cards: readMine() }] });
+// The site is one page now: your own sentences on top, then the answer-checked practice sentences.
+const mergedSet = () => ({ id: 'trains', title: 'Train Builder', mode: 'train', custom: true,
+  sub: 'Cure Dolly’s sentence model · take apart any sentence, or practise with answer-checked ones',
+  sections: [{ title: 'My sentences', cards: readMine() },
+    ...shipped.filter((t) => t.mode === 'train').flatMap((t) => t.sections.map((x, si) => ({ ...x, cards: (x.cards || []).map((c, i) => ({ ...c, _k: `${t.id}:${si}:${i}` })) })))] });
 const allSets = () => [ownSet(), ...readLocal().filter(valid).map((s) => ({ ...s, mine: true })), ...shipped];
 const count = (s) => s.sections.reduce((n, x) => n + (x.cards || []).length, 0);
 
@@ -333,20 +338,20 @@ const lessonHtml = (l, mk) => {
 };
 
 function deck(s) {
-  document.title = s.title + ' · Practice cards';
+  document.title = s.id === 'trains' ? 'Train Builder' : s.title + ' · Practice cards';
   const mk = marker(s.marks);
   const q = (t) => esc(t).replace(/\{([^}]*)\}/g, (_, x) => `<span class="blank${s.marks && s.marks[x] ? ' m' + s.marks[x] : ''}">${x}</span>`);
   const card = (c, i, si) => `<li><button class="card" aria-expanded="false" aria-label="Card ${i + 1}">
     <span class="top"><span class="num">${i + 1}</span><span class="s">${q(c.q)}</span><span class="hint">Tap to check</span></span>
     ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
     <span class="ans">${c.a ? `<p class="a">${mk(esc(c.a))}</p>` : ''}${(c.n || []).length ? `<span class="nt">${c.n.map((n) => `<span class="${noteKind(n, s.marks).trim()}">${mk(esc(n))}</span>`).join('')}</span>` : ''}</span></button></li>`;
-  app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
+  app.innerHTML = `${s.id === 'trains' ? '' : '<a class="back" href="#">‹ All sets</a>'}<h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
   ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last): ▶ verb · = だ · ◆ い-adjective · dashed ghost = ない · PAST plate = た/かった/だった</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span><span>⏰ Time (今日, 明日, 毎日…): rides at the very back, since Dolly puts time first in the sentence</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Label time words (今日, 明日, 毎日) ⏰ Time; leave adverbs like いつも or そろそろ unlabelled.</p>' : ''}
   ${s.custom ? `<div class="mybox"><label for="mysent" class="mylbl">Your sentence</label><textarea id="mysent" rows="3" placeholder="例: 私は毎日学校に歩いて行く。&#10;Paste a paragraph to add one card per sentence."></textarea><div class="row"><button class="btn" id="mybuild">Build the train</button><span class="msg" id="mymsg"></span></div></div>` : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
-    ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, c.id ? 'mine-' + c.id : s.id + ':' + si + ':' + i, mk, si) : card(c, i, si)).join('')}${s.custom && !(x.cards || []).length ? '<p class="how">No sentences yet. Add one above.</p>' : ''}</ol></section>`).join('')}
+    ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, c.id ? 'mine-' + c.id : (c._k || s.id + ':' + si + ':' + i), mk, si) : card(c, i, si)).join('')}${s.custom && !(x.cards || []).length ? '<p class="how">No sentences yet. Add one above.</p>' : ''}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
   if (s.mine) document.getElementById('del').onclick = () => { writeLocal(readLocal().filter((x) => x.id !== s.id)); location.hash = ''; };
   if (s.mode === 'train') app.querySelectorAll('.tcard').forEach((li) => { li._c = s.sections[+li.dataset.si].cards[+li.dataset.ci]; renderT(li); });
@@ -358,7 +363,7 @@ function deck(s) {
       const parts = raw.split(/\n+/).flatMap((l) => l.match(/[^。！？!?]+[。！？!?]?/g) || []).map((x) => x.trim()).filter(Boolean);
       const list = readMine();
       parts.forEach((q) => list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q }));
-      writeMine(list); deck(ownSet());
+      writeMine(list); deck(mergedSet());
       const cards = app.querySelectorAll('.tcard'); cards[cards.length - parts.length]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     document.getElementById('mybuild').onclick = add;
@@ -584,7 +589,7 @@ app.addEventListener('click', (e) => {
   if (v) { if (v.dataset.view === 'key') openView(li._c.q, li.querySelector('.keytrain .rail'), 'Dolly’s train'); else openView(li._c.q, null, 'Your train · drag cars to rearrange', li); return; }
   if (e.target.closest('[data-check]')) { checkT(li); return; }
   if (e.target.closest('[data-ans]')) { li.classList.toggle('open'); return; }
-  if (e.target.closest('[data-del]')) { writeMine(readMine().filter((m) => 'mine-' + m.id !== li.dataset.k)); tstate.delete(li.dataset.k); saveState(li.dataset.k, null); deck(ownSet()); return; }
+  if (e.target.closest('[data-del]')) { writeMine(readMine().filter((m) => 'mine-' + m.id !== li.dataset.k)); tstate.delete(li.dataset.k); saveState(li.dataset.k, null); deck(mergedSet()); return; }
   if (e.target.closest('[data-reset]')) { tstate.delete(li.dataset.k); saveState(li.dataset.k, null); li.classList.remove('open'); li.querySelector('.score').textContent = ''; li.querySelector('[data-who]').value = ''; renderT(li); }
 });
 // Full-screen view of a train, scaled to fit (turn the phone sideways for long ones).
@@ -654,9 +659,7 @@ app.addEventListener('input', (e) => {
 });
 
 const route = () => {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const s = id && allSets().find((x) => x.id === id);
-  if (s) deck(s); else home();
+  deck(mergedSet());
 };
 window.addEventListener('hashchange', route);
 fetch('sets.json').then((r) => r.json()).then((d) => { shipped = (d.sets || []).filter(valid); }).catch(() => {}).finally(route);
