@@ -200,6 +200,15 @@ ol.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .build .track>.unit{touch-action:none;cursor:grab;transition:transform .12s}
 .build .track>.unit.dragging{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 10px 14px #000a)}
 .build .track>.unit.dragging::before{display:none}
+
+.k-time .body{background:linear-gradient(#e9c98b,#b98a3e);color:#2a1d08;border-color:#7a5a22;padding-left:34px;min-width:0}
+.clock{position:absolute;left:8px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#fffaf0;border:2px solid #7a5a22;z-index:2}
+.clock i{position:absolute;left:50%;bottom:50%;width:2px;background:#2a1d08;transform-origin:bottom center;border-radius:1px}
+.clock i:first-child{height:6px;margin-left:-1px;transform:rotate(60deg)}
+.clock i:last-child{height:8px;margin-left:-1px;animation:tick 6s linear infinite}
+@keyframes tick{to{transform:rotate(360deg)}}
+.tile.r-time{border-bottom-color:#b98a3e;background:color-mix(in srgb,#e9c98b 35%,transparent)}
+.pal .c-time{border-color:#b98a3e;color:#9a6a00}
 .tile.nest{text-decoration:underline dotted #f2c14e 2px;text-underline-offset:6px}
 
 .picked{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -296,7 +305,7 @@ function deck(s) {
   app.innerHTML = `<a class="back" href="#">‹ All sets</a><h1 class="jp">${esc(s.title)}</h1>${s.sub ? `<p class="lead">${esc(s.sub)}</p>` : ''}
   ${(s.key || []).length ? `<div class="key">${s.key.map((k) => `<span>${mk(esc(k))}</span>`).join('')}</div>` : ''}
   ${(s.words || []).length ? `<details class="words"><summary>Words (${s.words.length})</summary><dl>${s.words.map(([w, r, m]) => `<dt>${esc(w)}</dt><dd class="r jp">${esc(r)}</dd><dd>${esc(m)}</dd>`).join('')}</dl></details>` : ''}
-  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last): ▶ verb · = だ · ◆ い-adjective · dashed ghost = ない · PAST plate = た/かった/だった</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Leave adverbs like 毎日 or いつも unlabelled.</p>' : ''}
+  ${s.mode === 'train' ? '<div class="legend"><span>🚃 Carriage (が, black)</span><span>⬜ White car (を, に…)</span><span>📝 White engine: a sticky note on the noun after it, or a 🪝 hook (て/で/く) onto the engine</span><span>🚂 Engine (always last): ▶ verb · = だ · ◆ い-adjective · dashed ghost = ない · PAST plate = た/かった/だった</span><span>🚩 Flag (は: flies above the train, not on it)</span><span>∅ Invisible carriage</span><span>⏰ Time (今日, 明日, 毎日…): rides at the very back, since Dolly puts time first in the sentence</span></div><p class="how">Tap the characters of a piece (as many as you want, e.g. 学 生 だ), then pick what it is. To relabel, select the same characters and pick again. は flags fly above the train: the carriage under a は topic is usually an invisible ∅が. Label time words (今日, 明日, 毎日) ⏰ Time; leave adverbs like いつも or そろそろ unlabelled.</p>' : ''}
   ${s.sections.map((x, si) => `<section data-s="${si}"><div class="sh"><h2>${mk(esc(x.title))}</h2>${s.mode === 'train' ? '' : `<div class="tools"><span class="ct">0 / ${(x.cards || []).length}</span><button data-shuffle>Shuffle</button><button data-all>Show all</button></div>`}</div>
     ${x.lesson ? lessonHtml(x.lesson, mk) : ''}${x.how ? `<p class="how">${mk(esc(x.how))}</p>` : ''}<ol class="cards">${(x.cards || []).map((c, i) => s.mode === 'train' ? tcardHtml(c, i, s.id + ':' + si + ':' + i, mk) : card(c, i, si)).join('')}</ol></section>`).join('')}
   ${s.mine ? '<p class="foot"><button class="btn" id="del">Remove this set from this browser</button></p>' : ''}`;
@@ -330,7 +339,7 @@ app.addEventListener('click', (e) => {
 
 
 // ---------- Train builder ----------
-const ROLES = { carriage: 'Carriage', white: 'White car', wengine: 'White engine', engine: 'Engine' };
+const ROLES = { carriage: 'Carriage', white: 'White car', wengine: 'White engine', engine: 'Engine', time: 'Time' };
 const PUNCT = /[。、！？「」・\s]/;
 const tstate = new Map(); // key -> {segs:[{s,e,r,f}], picked:Set<index>, inv:{on,who}}
 const tget = (k) => { if (!tstate.has(k)) tstate.set(k, { segs: [], picked: new Set(), inv: { on: false, who: '' } }); return tstate.get(k); };
@@ -371,10 +380,11 @@ function carHtml(text, r, f, mark, who, extra = '', subj = 'subject') {
   const shown = shownText(text, f), hook = r === 'wengine' && isHook(shown);
   const smoke = r === 'engine' ? '<span class="smoke"><i></i><i></i><i></i></span>' : '';
   const ek = r === 'engine' ? engineKind(shown) : null;
-  const tag = hook ? 'White engine · hook: how / and then' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? `Carriage · ${subj}` : r === 'white' ? `White car${carRole(shown) ? ' · ' + carRole(shown) : ''}` : ROLES[r];
+  const tag = r === 'time' ? 'Time · when' : hook ? 'White engine · hook: how / and then' : ek ? `Engine · ${ek.exist ? 'doesn’t exist' : EK[ek.k][0]}${ek.neg && !ek.exist ? ' · not' : ''}${ek.past ? ' · past' : ''}` : r === 'carriage' ? `Carriage · ${subj}` : r === 'white' ? `White car${carRole(shown) ? ' · ' + carRole(shown) : ''}` : ROLES[r];
   const plate = ek ? `<span class="plate">${ek.neg ? '∅' : EK[ek.k][1]}</span>${ek.past ? '<span class="pastb">PAST</span>' : ''}` : '';
   const ekc = ek ? ` e-${ek.k}${ek.neg ? ' e-neg' : ''}${ek.past ? ' e-past' : ''}` : '';
-  return `<div class="car k-${r}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
+  const clock = r === 'time' ? '<span class="clock" aria-hidden="true"><i></i><i></i></span>' : '';
+  return `<div class="car k-${r}${ekc}${hook ? ' hook' : ''}${f ? ' fl' : ''}${m}">${ek && ek.neg ? '' : smoke}${plate}${clock}<div class="body"><span class="lbl">${esc(shown)}</span><span class="tag">${tag}${f ? ' · under a flag' : ''}</span>${hook ? '<span class="hk" aria-hidden="true"></span>' : ''}${r === 'engine' ? '<span class="buf" aria-hidden="true"></span>' : ''}</div><div class="wheels"><i></i><i></i>${r === 'engine' ? '<i></i>' : ''}</div></div>`;
 }
 const flagHtml = (text, mark) => `<div class="fpost${mark ? ' ' + mark : ''}"><div class="pole"></div><span class="flbl">${esc(text)}</span><span class="ftag">Topic · as for ${esc(text.replace(/は$/, ''))}…</span></div>`;
 
@@ -402,7 +412,7 @@ function trainHtml(chars, segs, inv, mini = false, order = null) {
   const notes = (g) => (notesFor.get(g) || []).map(noteHtml).join('');
   // Default order (Dolly's train, front = right): carriage, then white cars, then hooked white engines, then the engine.
   const units = [], flags = [];
-  const rank = (g) => g.r === 'carriage' ? 1 : g.r === 'white' ? 2 : g.r === 'wengine' ? (isHook(shownText(txt(g), g.f)) ? 3 : 2) : g.r === 'engine' ? 4 : 2;
+  const rank = (g) => g.r === 'time' ? -1 : g.r === 'carriage' ? 1 : g.r === 'white' ? 2 : g.r === 'wengine' ? (isHook(shownText(txt(g), g.f)) ? 3 : 2) : g.r === 'engine' ? 4 : 2;
   if (inv && inv.on) units.push({ id: 'inv', rank: 0, s: -1, html: carHtml('', 'inv', false, inv.mark, inv.who, '', subj) });
   top.forEach((g) => {
     if (isNote(g) && !loose.includes(g)) return;
@@ -490,7 +500,7 @@ function tcardHtml(c, i, k, mk) {
   const key = keySegs(c).filter((x) => x.r !== 'skip');
   return `<li class="tcard" data-k="${k}"><div class="top"><span class="num">${i + 1}</span><div class="tiles"></div></div>
   ${c.w ? `<span class="gl jp">${esc(c.w)}</span>` : ''}
-  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
+  <div class="pal"><button class="c-carriage" data-r="carriage">🚃 Carriage</button><button class="c-white" data-r="white">⬜ White car</button><button class="c-wengine" data-r="wengine">📝 White engine</button><button class="c-engine" data-r="engine">🚂 Engine</button><button class="c-time" data-r="time">⏰ Time</button><button class="c-flag" data-flag>🚩 Flag</button><button class="c-inv" data-inv>∅ Invisible carriage</button><button data-clear>Clear piece</button><button data-desel>Deselect</button></div>
   <p class="picked"></p>
   <label class="who" hidden>Who is it? <input data-who placeholder="e.g. my sister"></label>
   <div class="build"></div>

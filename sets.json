@@ -35,7 +35,7 @@
        "t": [
         {
          "x": "毎日",
-         "r": "skip"
+         "r": "time"
         },
         {
          "x": "学校に",
@@ -61,7 +61,7 @@
        "t": [
         {
          "x": "今日は",
-         "r": null,
+         "r": "time",
          "f": 1
         },
         {
@@ -70,7 +70,7 @@
         }
        ],
        "n": [
-        "今日は is a flag on its own: no car underneath"
+        "今日 is a time car at the back of the train, with a は flag flying over it"
        ],
        "z": "my older sister"
       },
@@ -294,7 +294,7 @@
        "t": [
         {
          "x": "昨日は",
-         "r": null,
+         "r": "time",
          "f": 1
         },
         {
@@ -327,7 +327,7 @@
        "t": [
         {
          "x": "今日は",
-         "r": null,
+         "r": "time",
          "f": 1
         },
         {
